@@ -94,6 +94,8 @@ Linux 构建复验确认，两个私有有限函数求和引理须让调用方�
 
 ## 高斯矩、矩方法与分布
 
+### 初步调查
+
 | 节点 | 已核验接口 | 项目工作 |
 | --- | --- | --- |
 | G01 高斯矩 | `gaussianReal`、`memLp_id_gaussianReal`、`gaussianReal_map_neg`、`mgf_id_gaussianReal`、`integrableExpSet_id_gaussianReal`（`Probability/Distributions/Gaussian/Real`）。另有 `iteratedDeriv_mgf_zero`（`Probability/Moments/MGFAnalytic`）。 | 可积性有现成输入。检查高斯和矩目录、Gaussian/Hermite 积分文件与标识符后，未找到任意阶的完整奇偶矩公式。按 Blueprint 证明积分分部递推，或从已证的矩母函数提取系数并核对两者。 |
@@ -104,3 +106,16 @@ Linux 构建复验确认，两个私有有限函数求和引理须让调用方�
 | E03 实数端点 | `tendsto_nat_floor_atTop`、`tendsto_nat_floor_div_atTop` | 直接编译了实数下整与原数之商趋于 1 的特化。还需完成中心化和尺度变换、CDF 连续性与阈值夹逼。 |
 
 缺失结论均以这次检索和固定提交为范围。正式后续引用以 Lean 类型与实际导入为准。
+
+### 阶段 7 的 Library-first 调查
+
+Loogle 精确命中 `ProbabilityTheory.iteratedDeriv_mgf_zero`、`taylor_integral_remainder` 和 `MeasureTheory.ProbabilityMeasure.tendsto_iff_tendsto_charFun`。LeanSearch 命中矩母函数微分接口 `iteratedDeriv_mgf_zero`、`iteratedDeriv_mgf` 和 `deriv_mgf`。已在固定 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474` 中核对。当前快照的高斯、概率矩、特征函数及 Lévy 模块的专项检索未找到可直接调用的任意阶高斯矩公式或通用矩收敛定理。[Loogle](https://loogle.lean-lang.org/) · [LeanSearch](https://leansearch.net/)
+
+核对了 PrimeNumberTheoremAnd 的仓库目录和 Runming He 的固定提交。上游 `ek_cf_aux_taylor` 针对按素数子集建模的矩，`levy_continuity_Icc` 给出区间收敛的接口。本项目的特征函数余项适用于任意具有所需可积矩的实数测度，弱收敛与半直线 CDF 收敛均直接接入 Mathlib。[PrimeNumberTheoremAnd](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd) · [上游 Taylor 余项](https://github.com/HeRunming/erdos-kac-lean/blob/60a2004452b6610ea69302b31bf66bd8365ff60e/ErdosKac/Proof.lean#L1195) · [上游区间收敛](https://github.com/HeRunming/erdos-kac-lean/blob/60a2004452b6610ea69302b31bf66bd8365ff60e/ErdosKac/Proof.lean#L1826)
+
+| 节点 | 直接复用的接口 | 项目推导 |
+| --- | --- | --- |
+| G01 | `memLp_id_gaussianReal`、`mgf_id_gaussianReal`、`iteratedDeriv_mgf_zero`、`iteratedDeriv_fun_mul`、`iteratedDeriv_fun_id_zero` | 由高斯矩母函数微分等式得到奇偶阶矩递推并识别阶乘系数。 |
+| G02 | `PMF.toMeasure_map`、`PMF.integral_eq_tsum`、`IntegrableOn.finset` | 通过有限支撑把经验律的矩写成样本平均。 |
+| G03–E01 | `contDiff_charFun`、`iteratedDeriv_charFun`、`taylorWithinEval_charFun_zero`、`taylor_integral_remainder`、`ProbabilityMeasure.tendsto_of_tendsto_charFun` | 用特征函数的导数表示得到精确的阶乘余项界，并将已证的任意固定阶矩极限接到 Lévy 连续性定理。 |
+| E02–E03 | `ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto'`、`PMF.toMeasure_uniformOfFinset_apply`、`tendsto_nat_floor_div_atTop`、`gaussianReal_apply_eq_integral`、`IntegrableOn.continuousOn_Iic_primitive_Iic` | 识别分布函数的有限计数表示，用高斯密度积分的连续性处理随实数端点移动的阈值。 |

@@ -18,6 +18,10 @@ example : ErdosKacRealCDF =
     (∀ t : ℝ, Tendsto (fun x : ℝ ↦
       (countBelow ⌊x⌋₊ x t : ℝ) / x) atTop (𝓝 ((gaussianReal 0 1).real (Set.Iic t)))) := rfl
 
+example (t : ℝ) : Tendsto (fun x : ℝ ↦
+    (countBelow ⌊x⌋₊ x t : ℝ) / x) atTop (𝓝 ((gaussianReal 0 1).real (Set.Iic t))) :=
+  erdos_kac_real_cdf t
+
 -- B03 uses Nat division, which is the floor of the real quotient.
 example (N d : ℕ) : ((sample N).filter (d ∣ ·)).card = ⌊(N : ℝ) / d⌋₊ := by
   rw [count_multiples, Nat.floor_div_eq_div]
@@ -87,6 +91,12 @@ example (P : PrimeSet) (h : P.primes = ∅) {m : ℕ} (hm : 0 < m) :
 #print axioms truncated_absolute_moments
 #print axioms remove_truncation
 #print axioms all_normalized_moments
+#print axioms normal_moment_formula
+#print axioms empirical_moment_identity
+#print axioms gaussian_moment_method
+#print axioms erdos_kac_weak
+#print axioms erdos_kac_nat_cdf
+#print axioms erdos_kac_real_cdf
 #print axioms ErdosKacWeak
 #print axioms ErdosKacNatCDF
 #print axioms ErdosKacRealCDF

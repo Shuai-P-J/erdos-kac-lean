@@ -182,6 +182,8 @@ Lean 实现的 T04 先将绝对值除以 $\sqrt{L_N}$，再取满足 $j\le 2m\le
 得到特征函数逐点趋于标准正态特征函数，调用已验证的 Levy 连续性定理得到弱收敛，再由标准正态 CDF 连续得到 E02。
 若当前库缺 Taylor 界、Levy 或 CDF 接口，须单独列为缺失节点并严格证明/引入已验证数学库。不能用未证公理绕过。
 
+Lean 实现从 Mathlib 的高斯矩母函数 `exp(s²/2)` 及其一阶导数等式提取 `M_{r+2} = (r+1) M_r`。G03 直接对特征函数应用 Taylor 积分余项。Mathlib 给出特征函数的各阶导数积分表示，复指数模为一将第 `2m` 阶导数控制在 `2m` 阶绝对矩之下。积分余项的核给出同一因子 `|t|^(2m)/(2m)!`。对应实现见 [GaussianMoments.lean](ErdosKac/GaussianMoments.lean) 与 [MethodOfMoments.lean](ErdosKac/MethodOfMoments.lean)。
+
 ### E03：实数 x
 
 N=floor x。N/x→1，L_N 与 L_x=log log x 的差趋于 0，sqrt(L_N/L_x)→1。

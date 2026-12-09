@@ -1,5 +1,7 @@
 # Erdős–Kac 项目进度
 
+当前状态为 **41/41 个 Blueprint 节点已验证**。经典实数端点定理为 [`ErdosKac.erdos_kac_real_cdf`](ErdosKac/Main.lean#L135)。阶段 7 记录最终证明和全部验收结果。
+
 ## 2026-12-09 第一轮
 
 已通读 [Blueprint v1.0](EK_Lean_Blueprint.md)、Chen、Liu、Huang 的 12 页 Note 和其 TeX，以及 Granville–Soundararajan 原文。Proof 主线对应 Note §§1–5 和原文 Theorem 1、Proposition 2、式 (7)–(11)。Blueprint 文件从用户提供的附件原样放入仓库，PDF 与 TeX 在附件原路径。原论文可用作者公开稿和 arXiv 记录核对。 [作者 PDF](https://dms.umontreal.ca/~andrew/PDF/ErdosKac.pdf) · [arXiv:math/0606039](https://arxiv.org/abs/math/0606039)
@@ -220,3 +222,26 @@ M01–M04 仍为待证明的 `Prop` 定义。下一证明节点为 M01。
 服务器上 `lake build` 完成 3,684 个任务，`lake env lean Checks/LibraryAudit.lean` 和 `lake env lean Checks/Project.lean` 均退出 0。六条新定理只依赖 `propext`、`Classical.choice` 和 `Quot.sound`。日志为 `.lake/server-stage6-build.log`、`.lake/server-stage6-library.log` 和 `.lake/server-stage6-project.log`。
 
 已验证 35/41 个节点。第一里程碑 T06 已达成，下一阶段从 G01 的标准高斯矩公式开始。
+
+## 2026-12-09 阶段 7 · 高斯矩、矩方法与经典极限定理
+
+完成 G01–G03 与 E01–E03，保留原有命题。范围对应 Note §§1、5、Blueprint §4 和 Granville–Soundararajan Theorem 1 的经典固定阶矩推导。
+
+| ID | 已证定理 | 验证内容 |
+| --- | --- | --- |
+| G01 | [`normal_moment_formula`](ErdosKac/GaussianMoments.lean#L66) | 从 Mathlib 的高斯矩母函数提取各阶导数，得到矩递推及奇偶阶公式，并验证幂可积。 |
+| G02 | [`empirical_moment_identity`](ErdosKac/MethodOfMoments.lean#L75) | 样本均匀律推前后的幂积分等于标准化素因子个数的有限样本平均。 |
+| G03 | [`gaussian_moment_method`](ErdosKac/MethodOfMoments.lean#L208) | 对特征函数使用 Taylor 积分余项，保留阶乘分母。固定阶矩给出 Taylor 多项式的收敛，余项的高斯上界随阶数趋零，再调用 Mathlib 的 Lévy 连续性定理。 |
+| E01 | [`erdos_kac_weak`](ErdosKac/Main.lean#L30) | 将 T06 通过 G01–G02 转成经验测度的矩收敛，应用 G03 得到弱收敛。 |
+| E02 | [`erdos_kac_nat_cdf`](ErdosKac/Main.lean#L49) | 标准高斯在半直线边界上无原子，由 Portmanteau 定理和经验测度的计数表示得到自然数端点的分布极限。 |
+| E03 | [`erdos_kac_real_cdf`](ErdosKac/Main.lean#L135) | 用高斯 CDF 连续性夹逼移动阈值，并乘以趋于 1 的 `floor x / x`。样本截于 `floor x`，分母、中心和尺度使用 `x`。 |
+
+验收使用服务器上的 Lean 4.33.1 与 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`。
+
+| 验证命令 | 实际结果 |
+| --- | --- |
+| `lake build` | 退出码 0，3,729 个任务完成。日志为 `.lake/server-stage7-build.log`。 |
+| `lake env lean Checks/LibraryAudit.lean` | 退出码 0。日志为 `.lake/server-stage7-library.log`。 |
+| `lake env lean Checks/Project.lean` | 退出码 0，展开后的实数端点命题可由公开定理直接导出。日志为 `.lake/server-stage7-project.log`。 |
+
+六条新定理的传递公理依赖均为 `[propext, Classical.choice, Quot.sound]`。项目证明源码无 `sorry`、`admit` 或自定义公理。依赖目录的 Lake 警告同阶段 4，源自上传后的行尾和文件模式差异。41 个节点全部完成。

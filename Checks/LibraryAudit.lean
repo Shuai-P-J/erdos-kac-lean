@@ -102,6 +102,13 @@ example : Tendsto (fun x : ℝ ↦ (⌊x⌋₊ : ℝ) / x) atTop (𝓝 1) := ten
 #check PMF.uniformOfFinset
 #check PMF.toMeasure_uniformOfFinset_apply
 #check PMF.integral_eq_tsum
+#check PMF.toMeasure_map
+#check IntegrableOn.finset
+#check iteratedDeriv_fun_mul
+#check iteratedDeriv_fun_id_zero
+#check iteratedDeriv_charFun
+#check intervalIntegral.integral_comp_sub_left
+#check IntegrableOn.continuousOn_Iic_primitive_Iic
 #check taylor_integral_remainder
 #check Complex.norm_exp_ofReal_mul_I
 #check taylorWithinEval_charFun_zero
