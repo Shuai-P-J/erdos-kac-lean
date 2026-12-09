@@ -203,3 +203,20 @@ M01–M04 仍为待证明的 `Prop` 定义。下一证明节点为 M01。
 服务器上 `lake build` 完成 3,684 个任务，`lake env lean Checks/LibraryAudit.lean` 与 `lake env lean Checks/Project.lean` 均退出 0。四条新定理的公理依赖均为 `[propext, Classical.choice, Quot.sound]`。日志为 `.lake/server-stage5-build.log`、`.lake/server-stage5-library.log` 和 `.lake/server-stage5-project.log`。
 
 已验证节点推进到 29/41。下一阶段从 T01 的截断参数渐近性质开始。
+
+## 2026-12-09 阶段 6 · 截断与所有固定阶矩收敛
+
+[Truncation.lean](ErdosKac/Truncation.lean) 完成 Note §§2、5 与 Granville–Soundararajan Theorem 1 中经典定理所需的固定阶矩收敛。T01–T06 沿用原有 Lean 命题，固定正整数 `k` 时使用 `z = N^(1/(2k))`。
+
+| ID | 已证定理 | 验证内容 |
+| --- | --- | --- |
+| T01 | `cutoff_asymptotics` | `log log z = log log N - log (2k)`，素数倒数与方差和均与中心差 `O(1)`，计数误差由 `N^(-1/2)` 夹住。 |
+| T02 | `large_prime_factor_bound` | 大素因子乘积整除 `n`，其个数至多为 `2k`。 |
+| T03 | `centered_omega_truncation` | 计数界与中心误差给出样本上统一的逐点余项界。 |
+| T04 | `truncated_absolute_moments` | 标准化后用同一截断下的最近偶数阶界控制每个低阶绝对矩。 |
+| T05 | `remove_truncation` | 复用幂差界与幂和上界，将去截断误差化为最高低阶绝对矩。 |
+| T06 | `all_normalized_moments` | 零阶用样本质量，偶数阶用方差与中心之比趋于一，奇数阶的归一化余项趋于零。 |
+
+服务器上 `lake build` 完成 3,684 个任务，`lake env lean Checks/LibraryAudit.lean` 和 `lake env lean Checks/Project.lean` 均退出 0。六条新定理只依赖 `propext`、`Classical.choice` 和 `Quot.sound`。日志为 `.lake/server-stage6-build.log`、`.lake/server-stage6-library.log` 和 `.lake/server-stage6-project.log`。
+
+已验证 35/41 个节点。第一里程碑 T06 已达成，下一阶段从 G01 的标准高斯矩公式开始。

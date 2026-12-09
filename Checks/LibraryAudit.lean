@@ -80,6 +80,14 @@ example : Summable (fun p : Nat.Primes ↦ (p : ℝ) ^ (-2 : ℝ)) :=
 #check Real.log_rpow
 #check Finset.sum_mul_sq_le_sq_mul_sq
 #check add_pow
+#check tendsto_rpow_atTop
+#check tendsto_rpow_neg_atTop
+#check Real.rpow_div_two_eq_sqrt
+#check Nat.primesLE_eq_filter_Icc_one
+#check Finset.prod_lt_prod_of_nonempty
+#check abs_pow_sub_pow_le
+#check add_pow_le
+#check Asymptotics.IsLittleO.tendsto_div_nhds_zero
 #check tendsto_nat_floor_atTop
 example : Tendsto (fun x : ℝ ↦ (⌊x⌋₊ : ℝ) / x) atTop (𝓝 1) := tendsto_nat_floor_div_atTop
 

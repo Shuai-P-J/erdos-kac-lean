@@ -82,6 +82,16 @@ Linux 构建复验确认，两个私有有限函数求和引理须让调用方�
 | M01–M02 | `Finset.sum_sub_distrib`、`Finset.abs_sum_le_sum_abs`、`abs_sub_le`、`mul_le_of_le_one_right`、`pow_le_pow_left₀` | 拆分配对与余项，放宽互异标号条件，并排除奇数阶的配对项。 |
 | M03–M04 | `abs_sub_le`、`add_le_add`、`mul_div_assoc` | 用同一条误差传递引理将 A04 与奇偶模型矩上界合并。 |
 
+### 阶段 6 的 Library-first 调查
+
+对照固定 Mathlib 的实幂、素数计数、有限积与渐近模块。Loogle 命中 `tendsto_rpow_neg_atTop`、`Nat.prod_primeFactors_dvd` 和 `Asymptotics.IsBigO.sum`。LeanSearch 返回 `Asymptotics.IsBigO.pow` 等通用比较接口。公开项目的检索定位到 PrimeNumberTheoremAnd 的 Mertens 模块和 Runming He 项目的模型矩及特征函数比较。本阶段直接接入仓库已有的 P02、P03 和 M03、M04。 [Loogle](https://loogle.lean-lang.org/) · [LeanSearch](https://leansearch.net/) · [PrimeNumberTheoremAnd](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd) · [上游矩估计](https://github.com/HeRunming/erdos-kac-lean/blob/60a2004452b6610ea69302b31bf66bd8365ff60e/ErdosKac/Proof.lean#L1146)
+
+| 节点 | 直接复用的接口 | 项目推导 |
+| --- | --- | --- |
+| T01–T03 | `Real.log_rpow`、`tendsto_rpow_atTop`、`tendsto_rpow_neg_atTop`、`Nat.primesLE_eq_filter_Icc_one`、`Nat.prod_primeFactors_dvd`、`Finset.prod_dvd_prod_of_subset`、`Finset.prod_lt_prod_of_nonempty` | 将实幂、计数上界和整除性应用于截断样本，得到对数主项与一致余项。 |
+| T04–T05 | `Real.rpow_div_two_eq_sqrt`、`Asymptotics.IsBigO.pow`、`pow_le_one₀`、`pow_le_pow_right₀`、`abs_pow_sub_pow_le`、`add_pow_le` | 用归一化后的偶数阶矩界控制低阶绝对矩，再用幂差界和幂和界得到去截断估计。 |
+| T06 | `asymptotics` 的 `isLittleO_of_tendsto'` 和 `IsLittleO.tendsto_div_nhds_zero`、`Real.rpow_sub`、`Filter.Tendsto.pow` | 将较低幂阶的误差化为负幂趋零，用方差比的极限识别偶数阶主项。 |
+
 ## 高斯矩、矩方法与分布
 
 | 节点 | 已核验接口 | 项目工作 |

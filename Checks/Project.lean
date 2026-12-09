@@ -81,6 +81,12 @@ example (P : PrimeSet) (h : P.primes = ∅) {m : ℕ} (hm : 0 < m) :
 #print axioms model_odd_moment
 #print axioms truncated_even_moment
 #print axioms truncated_odd_moment
+#print axioms cutoff_asymptotics
+#print axioms large_prime_factor_bound
+#print axioms centered_omega_truncation
+#print axioms truncated_absolute_moments
+#print axioms remove_truncation
+#print axioms all_normalized_moments
 #print axioms ErdosKacWeak
 #print axioms ErdosKacNatCDF
 #print axioms ErdosKacRealCDF
