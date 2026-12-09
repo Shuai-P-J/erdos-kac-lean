@@ -19,7 +19,7 @@
 
 项目必须记录固定 Lean 和 Mathlib 版本。最终声明不允许 sorryAx、未证明的自定义公理或隐含数论/概率论假设。允许标准 Lean 公理 propext、Classical.choice、Quot.sound。已有可信 Mathlib 定理可直接引用。不可直接引用已有 EK 定理来构造本项目的最终证明。
 
-状态：本文件是数学蓝图和待实现命题清单，不是已编译 Lean 代码；本会话执行环境未安装 Lean/Lake。具体 Mathlib 标识符须在实际项目固定版本中搜索并试编译确认。
+当前实现已验证 41 个节点。下文保留数学蓝图与最初的实现顺序。定理入口以 [README.md](README.md) 和源码为准，阶段验收结果见 [PROGRESS.md](PROGRESS.md)。
 
 ## 1. 对原文和 Note 的修正
 

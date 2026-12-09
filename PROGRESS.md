@@ -245,3 +245,11 @@ M01–M04 仍为待证明的 `Prop` 定义。下一证明节点为 M01。
 | `lake env lean Checks/Project.lean` | 退出码 0，展开后的实数端点命题可由公开定理直接导出。日志为 `.lake/server-stage7-project.log`。 |
 
 六条新定理的传递公理依赖均为 `[propext, Classical.choice, Quot.sound]`。项目证明源码无 `sorry`、`admit` 或自定义公理。依赖目录的 Lake 警告同阶段 4，源自上传后的行尾和文件模式差异。41 个节点全部完成。
+
+## 2026-12-09 公开发布验收
+
+英文 README 记录经典定理的精确陈述、数学证明路线、Blueprint 对照和复现命令。项目采用 Apache-2.0，保留 Mertens 辅助证明的上游版权、改编说明和许可证，并记录 AI 辅助范围。此阶段的 Lean 修改限于验收脚本。证明模块和依赖锁文件保持原有提交中的内容。
+
+在临时目录从源码重新构建全部项目证明模块，复用锁定的 Mathlib 依赖缓存。`lake build --wfail` 完成 3,729 个任务，库接口检查和 `Checks/Project.lean` 均退出 0。最终命题检查展开了样本集合、不同素因子的数目、实数归一化和标准高斯分布函数。公理审计仅允许 `propext`、`Classical.choice` 和 `Quot.sound`。隔离反例分别确认严格构建拒绝 `sorry`，公理检查拒绝额外公理。
+
+[GitHub Actions](https://github.com/Shuai-P-J/erdos-kac-lean/actions/workflows/lean.yml) 在独立运行器上构建项目源码并执行相同的库接口及最终命题验收。

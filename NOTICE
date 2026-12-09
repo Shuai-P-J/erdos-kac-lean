@@ -1,0 +1,17 @@
+Erdős–Kac theorem formalization in Lean 4
+
+Third-party code attribution
+
+ErdosKac/Mertens.lean contains an adapted part of ErdosKac/Proof.lean
+from Runming He's erdos-kac-lean project, commit
+60a2004452b6610ea69302b31bf66bd8365ff60e.
+https://github.com/HeRunming/erdos-kac-lean/blob/60a2004452b6610ea69302b31bf66bd8365ff60e/ErdosKac/Proof.lean
+
+Copyright 2026 Runming He
+Licensed under the Apache License, Version 2.0.
+The upstream license and attribution are retained in
+LICENSES/Apache-2.0-Runming-He.txt.
+
+The adapted module isolates the Mertens estimates, reuses Mathlib's
+Chebyshev bound, and adjusts the imports and proofs to build with the
+pinned Lean and Mathlib versions. See LIBRARY_AUDIT.md for details.

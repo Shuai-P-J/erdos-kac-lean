@@ -1,4 +1,5 @@
 import ErdosKac
+import Lean.Util.CollectAxioms
 
 open ErdosKac Filter Topology
 open MeasureTheory ProbabilityTheory
@@ -18,9 +19,15 @@ example : ErdosKacRealCDF =
     (∀ t : ℝ, Tendsto (fun x : ℝ ↦
       (countBelow ⌊x⌋₊ x t : ℝ) / x) atTop (𝓝 ((gaussianReal 0 1).real (Set.Iic t)))) := rfl
 
-example (t : ℝ) : Tendsto (fun x : ℝ ↦
-    (countBelow ⌊x⌋₊ x t : ℝ) / x) atTop (𝓝 ((gaussianReal 0 1).real (Set.Iic t))) :=
-  erdos_kac_real_cdf t
+-- State the real-endpoint result using the sample, arithmetic function, and Gaussian explicitly.
+example (t : ℝ) :
+    Tendsto (fun x : ℝ ↦
+      ((Finset.Icc 1 ⌊x⌋₊).filter fun n : ℕ ↦
+        ((ArithmeticFunction.cardDistinctFactors n : ℝ) - Real.log (Real.log x)) /
+          Real.sqrt (Real.log (Real.log x)) ≤ t).card / x)
+      atTop (𝓝 ((gaussianReal 0 1).real (Set.Iic t))) := by
+  classical
+  exact erdos_kac_real_cdf t
 
 -- B03 uses Nat division, which is the floor of the real quotient.
 example (N d : ℕ) : ((sample N).filter (d ∣ ·)).card = ⌊(N : ℝ) / d⌋₊ := by
@@ -100,3 +107,11 @@ example (P : PrimeSet) (h : P.primes = ∅) {m : ℕ} (hm : 0 < m) :
 #print axioms ErdosKacWeak
 #print axioms ErdosKacNatCDF
 #print axioms ErdosKacRealCDF
+
+open Lean Elab Command in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  let axioms ← collectAxioms ``ErdosKac.erdos_kac_real_cdf
+  let unexpected := axioms.filter fun axiomName ↦ !allowed.contains axiomName
+  unless unexpected.isEmpty do
+    throwError "Unexpected axioms in ErdosKac.erdos_kac_real_cdf: {unexpected.toList}"

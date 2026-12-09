@@ -1,0 +1,36 @@
+name: Verify Lean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build from source and reject Lean warnings
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        env:
+          # Use the default cache endpoints of the pinned Mathlib revision.
+          MATHLIB_CACHE_GET_URL: ""
+        with:
+          auto-config: false
+          build: true
+          build-args: --wfail
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Check library interfaces
+        run: lake env lean Checks/LibraryAudit.lean
+      - name: Check the final statement and its transitive axioms
+        run: lake env lean Checks/Project.lean
