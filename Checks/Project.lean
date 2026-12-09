@@ -33,6 +33,11 @@ example (N d : ℕ) : ((sample N).filter (d ∣ ·)).card = ⌊(N : ℝ) / d⌋�
 #print axioms centered_indicator_cases
 #print axioms centered_indicator_abs_le_one
 #print axioms truncated_eq_sum_indicators_sub_harmonic
+#print axioms ErdosKac.Mertens.mertens_second
+#print axioms prime_square_sum_bounded
+#print axioms mertens_prime_reciprocals
+#print axioms varianceSum_eq_primeHarmonic_sub_squares
+#print axioms prime_variance_estimate
 #print axioms local_moment_one
 #print axioms local_moment_two
 #print axioms singleton_vanishes

@@ -25,9 +25,12 @@ open Filter Topology MeasureTheory ProbabilityTheory
 -- P01–P03. The last three estimates in P02 still require a proof.
 #check Nat.Primes.summable_rpow
 #check Nat.Primes.not_summable_one_div
+#check Real.summable_nat_pow_inv
 #check riemannZeta_eulerProduct_hasProd
 #check isBigO_riemannZeta_sub_one_div
 #check Chebyshev.eventually_primeCounting_le
+#check Chebyshev.theta_eq_sum_primesLE_log
+#check Chebyshev.theta_le_log4_mul_x
 #check sum_mul_eq_sub_sub_integral_mul
 example : Summable (fun p : Nat.Primes ↦ (p : ℝ) ^ (-2 : ℝ)) :=
   Nat.Primes.summable_rpow.mpr (by norm_num)

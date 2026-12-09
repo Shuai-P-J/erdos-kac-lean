@@ -4,15 +4,36 @@
 
 ## 素数倒数和与 Mertens
 
-| 节点 | 已核验接口 | 待证明的连接 |
+| 节点 | 已核验接口 | 所需连接 |
 | --- | --- | --- |
-| P01 | `Nat.Primes.summable_rpow`（`NumberTheory/SumPrimeReciprocals`）。实际构造了素数子类型上指数为 −2 的可和性证明。 | 将素数子类型上的可和性转成自然数 finset 上的统一上界。 |
+| P01 | `Nat.Primes.summable_rpow`（`NumberTheory/SumPrimeReciprocals`），以及更直接适用本项目索引的 `Real.summable_nat_pow_inv`（`Analysis/PSeries`）。 | 以全体自然数平方倒数和为上界，保留项目自然数 finset 索引。 |
 | P02 Euler 乘积 | `riemannZeta_eulerProduct_hasProd`（`NumberTheory/EulerProduct/DirichletLSeries`）。适用于复数 `s` 且 `1 < s.re`。 | 限制到实轴的右半支，取正实因子的对数，用平方倒数级数控制高次项。 |
 | P02 极点 | `isBigO_riemannZeta_sub_one_div`（`NumberTheory/Harmonic/ZetaAsymp`）。提供 `ζ(s) - 1/(s-1) = O(1)`。 | 取 `s = 1 + 1/log z`，用正性与对数界导出平滑素数倒数和的估计。 |
 | P02 去平滑 | `Chebyshev.eventually_primeCounting_le`（`NumberTheory/Chebyshev`）、`sum_mul_eq_sub_sub_integral_mul`（`NumberTheory/AbelSummation`）。 | 经 Abel 求和控制 `∑_{p≤z} log(p)/p`。再由 Chebyshev 上界、无穷端点消失和积分换元控制 `∑_{p>z} p^(−s)`。 |
 | P03 | P01 和 P02 给出所需输入。 | 展开 `V = H - ∑ p⁻²`，合并有界余项并证明 `V → ∞`。 |
 
-固定 checkout 中按 `Mertens`、`Meissel` 和素数倒数加 `log (log …)` 等模式检索，并检查素数倒数、Chebyshev、Abel 求和与 Euler 乘积文件。未找到直接提供 `∑_{p≤z} 1/p = log log z + O(1)` 的定理。`Nat.Primes.not_summable_one_div` 只提供发散。P02 所需的有界误差仍是本项目的待证目标，采用 Blueprint 指定的 Euler 乘积路线。所需素数计数输入为 Chebyshev 上界。
+固定 checkout 中按 `Mertens`、`Meissel` 和素数倒数加 `log (log …)` 等模式检索，并检查素数倒数、Chebyshev、Abel 求和与 Euler 乘积文件。未找到直接提供 `∑_{p≤z} 1/p = log log z + O(1)` 的定理。`Nat.Primes.not_summable_one_div` 给出发散。上表 P02 的前三项记录的是 Note 的 Euler 乘积候选路线。阶段 2 的复用选择见下文。
+
+### 阶段 2 的 Library-first 调查
+
+2026-12-09，按本地 Mathlib、定理搜索工具和公开仓库依次调查。
+
+1. 固定 Mathlib 已有 `Real.summable_nat_pow_inv`、`Nat.Primes.summable_rpow` 和 `Chebyshev.theta_le_log4_mul_x`。P01 复用对全体自然数的平方倒数和收敛，再用非负项有限子和的上界。P03 将方差和写成素数倒数和减平方倒数和，复用 P01、P02 和 `Real.tendsto_log_atTop`。未发现这两个项目接口的一步替换。
+2. Loogle 查询 `Real.log, Nat.primesLE` 返回四个 Chebyshev 或最小公倍数的相关结果，另核查 `Real.summable_nat_pow_inv` 和 `Nat.Primes.summable_rpow` 的精确名称。LeanSearch 用 “Mertens second theorem sum of reciprocal primes up to x equals log log x plus O(1)” 查询，返回素数倒数级数发散、Chebyshev 的素数计数公式及 ζ 的 Euler 乘积等相关接口。核查范围内未命中 P02 本身。[Loogle](https://loogle.lean-lang.org/?q=Real.log%2C%20Nat.primesLE) · [LeanSearch](https://leansearch.net/)
+3. 从 GitHub API 按提交获取下列源码和许可证，并核对源码的 Git blob 与 SHA-256。范围限于 Mertens 所需的引理。
+
+#### PrimeNumberTheoremAnd
+
+- 检查提交 `471f10c8164d59ed782680c5cd5d884e632e43c9`。文件 `PrimeNumberTheoremAnd/IEANTN/Mertens.lean` 的 Git blob 为 `7b6cb5d959ffe1ca46f2d39443264de700351ed6`，SHA-256 为 `6ecd058533579dfacbd99615c1a93cd5631b0ef72cd17396a32e0dae121a1b5f`。仓库许可证为 Apache-2.0。[源码](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/blob/471f10c8164d59ed782680c5cd5d884e632e43c9/PrimeNumberTheoremAnd/IEANTN/Mertens.lean#L2023) · [许可证](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/blob/471f10c8164d59ed782680c5cd5d884e632e43c9/LICENSE)
+- `Mertens.sum_prime_div_eq` 展开定义的误差项 `E₂p`。`E₂p.abs_le` 在 `x ≥ 2` 时给出对数分母界。`sum_prime_div_eq_log_log` 给出统一常数，`sum_prime_div_eq_log_log'` 给出 `atTop` 上的 `IsBigO`。其有限集合 `(Ioc 0 ⌊x⌋₊).filter Nat.Prime` 与项目自然数素数集合的表示等价，所需 P02 是记号转换后的结论。
+- 上游要求 Lean `v4.36.0`、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。在当前项目试编原文件，首先报 `unknown module prefix 'Architect'`。源码还导入上游 Euler–Maclaurin 模块。本阶段保留该结果作为来源对照。
+
+#### Runming He 的 Mertens 辅助证明
+
+- 检查提交 `60a2004452b6610ea69302b31bf66bd8365ff60e` 的 `ErdosKac/Proof.lean`，Git blob `8172a4dc72c003e509bbbef0c5b6d5e8bbd3bb53`，SHA-256 `a28473a90584a57d8465841ba32281f08d46fd75c332c3e37b73e244df7daca3`。上游为 Lean `v4.35.0-rc2`、Mathlib `065356127b1dc0016f66b7283ce0ce2c4055aa55`，许可证为 Apache-2.0。[源码](https://github.com/HeRunming/erdos-kac-lean/blob/60a2004452b6610ea69302b31bf66bd8365ff60e/ErdosKac/Proof.lean#L35) · [许可证](LICENSES/Apache-2.0-Runming-He.txt)
+- 依赖链为阶乘质因数分解与 Legendre 界 → 素数加权和 `∑ log(p)/p = log n + O(1)` → Abel 求和得到 `ms_reciprocal_nat` → 实数下整转换得到 `mertens_second`。最后一个定理在 `x ≥ 2` 给出 `|(∑_{p≤⌊x⌋₊} 1/p) − log(log x)| ≤ C`。这是 P02 所需的有界余项。
+- 复用内容放在 [ErdosKac/Mertens.lean](ErdosKac/Mertens.lean)。保留 `mertens_second` 所需的 Mertens 引理，将内部引理设为私有，移除无调用的 `ms_telescope_Ico`，并使用本地 `Chebyshev.theta_le_log4_mul_x` 替代 `ms_theta_le`。用实际所需的 Mathlib 模块代替上游聚合导入，修订已弃用的引理名与 tactic。本项目通过 `Nat.primesLE` 的定义与原筛选集合对齐，再把统一常数转为 `atTop` 的 `IsBigO`。
+- 在固定工具链上完整编译并验证了这一步蕴含。`#print axioms` 对 `ErdosKac.Mertens.mertens_second` 和 P02 的输出均为 `[propext, Classical.choice, Quot.sound]`，覆盖其传递依赖。P02 与上游为记号转换后的同一弱估计。最终运行结果见 [PROGRESS.md](PROGRESS.md)。
 
 ## 有限算术、配对与截断
 

@@ -30,9 +30,9 @@ Windows 11 家庭版中文版 x64，build 26300。已使用 Git 2.55.0.windows.5
 | B05 | 已证 | ArithmeticAverage，`prod_distinct_primes_dvd` |
 | B06 | 已证 | ArithmeticAverage，B04，`count_coprime` |
 | B07 | 已证 | Indicators，`omega_split`，复用 B02 的素因子计数表示 |
-| P01 | 待证声明 | PrimeEstimates，Mathlib 的素数幂和 |
-| P02 | 待证声明 | PrimeEstimates，P01、Euler 乘积、ζ 极点、Chebyshev、Abel |
-| P03 | 待证声明 | PrimeEstimates，P01、P02 |
+| P01 | 已证 | PrimeEstimates，`prime_square_sum_bounded`，Mathlib 的平方倒数和 |
+| P02 | 已证 | PrimeEstimates，`mertens_prime_reciprocals`，移植的 Mertens 估计与截断转换 |
+| P03 | 已证 | PrimeEstimates，`prime_variance_estimate`，P01、P02 |
 | L01 | 已证 | Indicators，`centered_indicator_cases`、`centered_indicator_abs_le_one` |
 | L02 | 已证 | LocalMoments，`local_moment_one` |
 | L03 | 已证 | LocalMoments，`local_moment_two` |
@@ -130,3 +130,23 @@ ErdosKacRealCDF : Prop
 | `lake env lean Checks/Project.lean` | 退出码 0，B01–B07 和中心化指标的相关定理均完成公理依赖检查。日志为 `.lake/stage1-project.log`。 |
 
 上述阶段定理的 `#print axioms` 输出均为 `[propext, Classical.choice, Quot.sound]`。源码扫描未见 `sorry`、`admit` 或自定义公理。此阶段 Git 提交同时收入尚未提交的阶段 0 工程基线。
+
+## 2026-12-09 阶段 2 · Mertens 估计
+
+在 [AGENTS.md](AGENTS.md) 固化 Library-first。按本地 Mathlib、Loogle/LeanSearch 和公开仓库核验 P01–P03 所需证明。两份上游源码的精确提交、工具链、适用性和许可证见 [LIBRARY_AUDIT.md](LIBRARY_AUDIT.md)。
+
+| ID | 定理 | 证明与接口 |
+| --- | --- | --- |
+| P01 | [`prime_square_sum_bounded`](ErdosKac/PrimeEstimates.lean#L12) | 使用 Mathlib 的 p-级数定理取平方倒数和上界。 |
+| P02 | [`mertens_prime_reciprocals`](ErdosKac/PrimeEstimates.lean#L25) | 复用 [`Mertens.mertens_second`](ErdosKac/Mertens.lean#L412)。对任意实数 `z ≥ 2` 的统一误差界转为 `IsBigO atTop`。 |
+| P03 | [`prime_variance_estimate`](ErdosKac/PrimeEstimates.lean#L39) | 从素数倒数和减去平方倒数和，得到有界余项及方差和趋向无穷。 |
+
+P02 采用 Blueprint 允许的已有初等证明。移植部分以阶乘和 Abel 求和取得所需估计，范围止于 Mertens 定理。项目仍固定 Lean `v4.33.1` 和 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`。
+
+| 验证 | 实际结果 |
+| --- | --- |
+| `lake build` | 退出码 0，3,683 个任务完成。日志为 `.lake/stage2-build.log`。 |
+| `lake env lean Checks/LibraryAudit.lean` | 退出码 0。日志为 `.lake/stage2-library.log`。 |
+| `lake env lean Checks/Project.lean` | 退出码 0。移植定理、P01–P03 及方差和恒等式的 `#print axioms` 均只报告 `[propext, Classical.choice, Quot.sound]`。日志为 `.lake/stage2-project.log`。 |
+
+最终三项验证均无警告。项目源码扫描未见 `sorry`、`admit` 或自定义公理。
