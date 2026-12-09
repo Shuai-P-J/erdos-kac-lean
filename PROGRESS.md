@@ -186,3 +186,20 @@ C01–C02 的纤维分拆和支撑集界已通过检查，位置分拆与注入�
 在 Linux x86_64 的 Lean 4.33.1 和仓库锁定的 Mathlib 下，`lake build` 完成 3,684 个任务，`lake env lean Checks/LibraryAudit.lean` 和 `lake env lean Checks/Project.lean` 均退出 0。阶段 4 已核查的引理只依赖 `propext`、`Classical.choice` 和 `Quot.sound`。日志分别位于 `.lake/server-stage4-build.log`、`.lake/server-stage4-library.log` 和 `.lake/server-stage4-project.log`。Lake 报告上传的依赖工作区有本地变更，九个依赖的已跟踪内容在忽略行尾与文件模式差异后均与锁定提交一致。
 
 M01–M04 仍为待证明的 `Prop` 定义。下一证明节点为 M01。
+
+## 2026-12-09 阶段 5 · 固定阶模型矩与截断矩
+
+[MomentEstimates.lean](ErdosKac/MomentEstimates.lean) 完成 Note §4 与 Granville–Soundararajan Proposition 2 的固定阶估计。四条定理沿用 Blueprint 已写好的命题。
+
+| ID | 已证定理 | 所用结论 |
+| --- | --- | --- |
+| M01 | `model_even_moment` | 用 C04 提取配对主项，再用 C05 消去标号互异的限制。利用素数局部方差满足 `0 ≤ v_p ≤ 1`，将方差平方和控制为方差和。C06 与 L05 控制余项。 |
+| M02 | `model_odd_moment` | 用 C02 排除奇数个位置的完全配对，再用 C06 与 L05 控制模型矩。 |
+| M03 | `truncated_even_moment` | 用 A04 把 M01 转为算术平均，保留 `card(P)^k / N` 的计数误差。 |
+| M04 | `truncated_odd_moment` | 用同一条 A04 误差传递引理把 M02 转为算术平均。 |
+
+边界 `m = 1` 的偶数阶碰撞误差由 `collision_difference_eq_zero` 处理。奇数阶估计覆盖 `m = 0`，常数仅依赖固定矩阶。
+
+服务器上 `lake build` 完成 3,684 个任务，`lake env lean Checks/LibraryAudit.lean` 与 `lake env lean Checks/Project.lean` 均退出 0。四条新定理的公理依赖均为 `[propext, Classical.choice, Quot.sound]`。日志为 `.lake/server-stage5-build.log`、`.lake/server-stage5-library.log` 和 `.lake/server-stage5-project.log`。
+
+已验证节点推进到 29/41。下一阶段从 T01 的截断参数渐近性质开始。

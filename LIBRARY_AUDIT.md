@@ -71,6 +71,17 @@ Loogle 查询 `Finset.powerset, Finset.prod, HAdd.hAdd`、`Finset.image, Finset.
 
 Linux 构建复验确认，两个私有有限函数求和引理须让调用方提供定义域的 `DecidableEq`，使求和使用相同的函数空间实例。C06 用 `Finset.subset_univ` 直接证明过滤集合的包含关系。库接口、公理检查和构建均通过，详见 [PROGRESS.md](PROGRESS.md)。
 
+### 阶段 5 的 Library-first 调查
+
+在固定的 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474` 中核对有限和、绝对值和幂次不等式。Loogle 的 `Finset.abs_sum_le_sum_abs` 与 `pow_le_pow_left₀` 查询返回相应接口。LeanSearch 的有限和三角不等式查询返回通用的 `IsAbsoluteValue.abv_sum`，项目采用实数绝对值的现成特化。相关接口已在本地工具链检查。 [Loogle](https://loogle.lean-lang.org/) · [LeanSearch](https://leansearch.net/)
+
+核对了 PrimeNumberTheoremAnd 的公开仓库及 Runming He 的固定提交。`ek_model_moment_bound` 从素数子集模型的指数上界得到偶数阶矩上界。本阶段所需的配对系数与低阶误差通过已有 C04–C06 得到，算术平均的转换使用已证 A04。 [PrimeNumberTheoremAnd](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd) · [模型矩上界](https://github.com/HeRunming/erdos-kac-lean/blob/60a2004452b6610ea69302b31bf66bd8365ff60e/ErdosKac/Proof.lean#L1146)
+
+| 节点 | 直接复用的通用接口 | 项目推导 |
+| --- | --- | --- |
+| M01–M02 | `Finset.sum_sub_distrib`、`Finset.abs_sum_le_sum_abs`、`abs_sub_le`、`mul_le_of_le_one_right`、`pow_le_pow_left₀` | 拆分配对与余项，放宽互异标号条件，并排除奇数阶的配对项。 |
+| M03–M04 | `abs_sub_le`、`add_le_add`、`mul_div_assoc` | 用同一条误差传递引理将 A04 与奇偶模型矩上界合并。 |
+
 ## 高斯矩、矩方法与分布
 
 | 节点 | 已核验接口 | 项目工作 |

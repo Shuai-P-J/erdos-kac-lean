@@ -45,6 +45,9 @@ example : Summable (fun p : Nat.Primes ↦ (p : ℝ) ^ (-2 : ℝ)) :=
 #check Finset.prod_le_one
 #check Finset.prod_inv_distrib
 #check Finset.abs_sum_le_sum_abs
+#check Finset.sum_sub_distrib
+#check abs_sub_le
+#check mul_le_of_le_one_right
 #check Finset.card_image_le
 #check Fintype.card_fun
 #check pow_le_pow_of_le_one

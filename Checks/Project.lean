@@ -77,6 +77,10 @@ example (P : PrimeSet) (h : P.primes = ∅) {m : ℕ} (hm : 0 < m) :
 #print axioms collision_difference_eq_zero
 #print axioms nonpair_contribution
 #print axioms nonpair_contribution_all
+#print axioms model_even_moment
+#print axioms model_odd_moment
+#print axioms truncated_even_moment
+#print axioms truncated_odd_moment
 #print axioms ErdosKacWeak
 #print axioms ErdosKacNatCDF
 #print axioms ErdosKacRealCDF
