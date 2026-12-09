@@ -1,0 +1,132 @@
+# Erdős–Kac 项目进度
+
+## 2026-12-09 第一轮
+
+已通读 [Blueprint v1.0](EK_Lean_Blueprint.md)、Chen、Liu、Huang 的 12 页 Note 和其 TeX，以及 Granville–Soundararajan 原文。Proof 主线对应 Note §§1–5 和原文 Theorem 1、Proposition 2、式 (7)–(11)。Blueprint 文件从用户提供的附件原样放入仓库，PDF 与 TeX 在附件原路径。原论文可用作者公开稿和 arXiv 记录核对。 [作者 PDF](https://dms.umontreal.ca/~andrew/PDF/ErdosKac.pdf) · [arXiv:math/0606039](https://arxiv.org/abs/math/0606039)
+
+| 资料 | SHA-256 |
+| --- | --- |
+| `EK_Lean_Blueprint.md` | `4201d658f73889580eca8f0b607e99a8c968fa795ce495464cbb86b4b3145f2e` |
+| `ErdosKac.pdf` | `c5c6ce0e61d91cd6da0b4be6b137e4b2fdd3e2c4f11b5c90d8b52b6846532be2` |
+| Note PDF | `5ebb51601efa0e338b7b9102ab3cbea17c45adce56602314a5a8b82b50e9dbd1` |
+| Note TeX | `4245fb4996c0896688491ec336b01798221606210bbe427c35cb1b3b4a369d42` |
+
+### 环境
+
+Windows 11 家庭版中文版 x64，build 26300。已使用 Git 2.55.0.windows.5、Elan 4.2.4、Lean 4.33.1（`819816b2e0a3bf405af45ae5c7af2491d8f5bee6`）、Lake 5.0.0-src+819816b。工具链已安装，无须改动系统级配置。项目以 [lean-toolchain](lean-toolchain) 固定 Lean，并在 [lakefile.toml](lakefile.toml) 固定 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`，其远端标签是 `v4.33.1`。[lake-manifest.json](lake-manifest.json) 固定所有传递依赖，逐一比对实际 checkout。
+
+使用与锁文件相同版本的本机 Git 对象初始化独立 checkout。先解包选定模块的 3,165 个缓存对象，再解包剩余 5,524 个。在空的独立缓存目录，用 `lake exe cache get- Mathlib.Init` 从官方服务器下载 64 个缓存文件，退出码 0。`lake exe cache get` 完整解包退出码 0。
+
+### Blueprint 对照（含阶段 1 更新）
+
+“待证声明”表示对应的 `Prop` 已写入源码，需要正式证明。“部分已证”表示同一节点中的其他结论仍待证明。
+
+| ID | 状态 | 模块及直接依赖 |
+| --- | --- | --- |
+| B01 | 已证 | Basic，`card_sample`、`average_one` |
+| B02 | 已证 | Indicators，`omega_eq_sum_indicators` |
+| B03 | 已证 | Basic，`count_multiples` |
+| B04 | 已证 | ArithmeticAverage，B03，`floor_count_error` |
+| B05 | 已证 | ArithmeticAverage，`prod_distinct_primes_dvd` |
+| B06 | 已证 | ArithmeticAverage，B04，`count_coprime` |
+| B07 | 已证 | Indicators，`omega_split`，复用 B02 的素因子计数表示 |
+| P01 | 待证声明 | PrimeEstimates，Mathlib 的素数幂和 |
+| P02 | 待证声明 | PrimeEstimates，P01、Euler 乘积、ζ 极点、Chebyshev、Abel |
+| P03 | 待证声明 | PrimeEstimates，P01、P02 |
+| L01 | 已证 | Indicators，`centered_indicator_cases`、`centered_indicator_abs_le_one` |
+| L02 | 已证 | LocalMoments，`local_moment_one` |
+| L03 | 已证 | LocalMoments，`local_moment_two` |
+| L04 | 待证声明 | LocalMoments，L01 |
+| L05 | 已证 | LocalMoments，L02，`singleton_vanishes` |
+| A01 | 已证 | LocalMoments，`power_sum_tuple_expansion` |
+| A02 | 已证 | LocalMoments，`group_tuple_by_multiplicity` |
+| A03 | 待证声明 | ArithmeticAverage，B04、B05、A02、L01 |
+| A04 | 待证声明 | ArithmeticAverage，A01、A03 |
+| C01 | 部分已定义 | Pairing，已有 `fiberPartition`，块数等式待证，A02 |
+| C02 | 待证声明 | Pairing，C01 |
+| C03 | 待证声明 | Pairing，C01 |
+| C04 | 待证声明 | Pairing，C01、C03、L03 |
+| C05 | 待证声明 | Pairing，重合位置的并集估计 |
+| C06 | 待证声明 | Pairing，C01、C02、L04 |
+| M01 | 待证声明 | MomentEstimates，C04–C06、L05 |
+| M02 | 待证声明 | MomentEstimates，C06、L05 |
+| M03 | 待证声明 | MomentEstimates，M01、A04 |
+| M04 | 待证声明 | MomentEstimates，M02、A04 |
+| T01 | 待证声明 | Truncation，P02、P03 |
+| T02 | 待证声明 | Truncation，B05 |
+| T03 | 待证声明 | Truncation，T01、T02、B07 |
+| T04 | 待证声明 | Truncation，M03、T01、Cauchy–Schwarz |
+| T05 | 待证声明 | Truncation，T03、T04 |
+| T06 | 待证声明 | Truncation，M03、M04、T01、T05、B01 |
+| G01 | 待证声明 | GaussianMoments，正态矩公式及可积性 |
+| G02 | 部分已定义 | MethodOfMoments，已有经验概率律，有限平均积分恒等式待证，B01 |
+| G03 | 待证声明 | MethodOfMoments，G01、Taylor 余项、Lévy |
+| E01 | 待证声明 | Main，T06、G01–G03 |
+| E02 | 待证声明 | Main，E01、CDF 连续点 |
+| E03 | 待证声明 | Main，E02、实数下整和阈值夹逼 |
+
+### 与资料的具体对照
+
+- E02 的计数除以 `N`。E03 使用 `floor x` 作样本端点，使用 `x` 作分母及中心、尺度中的参数。
+- L01 采用 `1_{p∣n} - 1/p`。A03 采用 Blueprint 的子集展开，将误差控制在 `2^#support`。原文按 gcd 分组后出现的 `∑ τ(R/d)` 对平方自由 `R` 等于 `3^#support`。
+- C01–C06 将论文的重数分组实现为位置集合的纤维分拆。C03 以交叉相乘写阶乘等式，以免自然数除法掩盖整除性。
+- 按 Blueprint 仅取固定阶，并在 T01 采用 `z=N^(1/(2k))`。概率索引在 `N=0` 处用 `dirac 0` 补成总函数，极限取 `atTop`。项目直接采用高斯半直线的实测度表示 CDF。
+
+### 验证命令
+
+```powershell
+lake exe cache get
+lake build
+lake env lean Checks/LibraryAudit.lean
+lake env lean Checks/Project.lean
+```
+
+| 检查 | 实际结果 |
+| --- | --- |
+| `lake build` | 退出码 0，3,146 个构建任务完成，无 Lean 警告。原生构建日志在 `.lake/build-final.log`。 |
+| `lake env lean Checks/LibraryAudit.lean` | 退出码 0。所有 `#check` 和四个实作例子均通过，日志在 `.lake/library-audit.log`。 |
+| `lake env lean Checks/Project.lean` | 退出码 0。端点、归一化、目标类型和公理检查通过，日志在 `.lake/project-check.log`。 |
+
+初次构建中遇到概率测度模块导入、纤维分拆的可判定实例、实数强制转换和筛选乘积的重写问题，已在当前源码解决。两项独立检查与最终构建均无待处理诊断。
+
+目标输出摘要如下。
+
+```lean
+ErdosKacWeak : Prop
+  := Tendsto empiricalLaw atTop (𝓝 standardNormal)
+ErdosKacNatCDF : Prop
+  := ∀ t : ℝ, Tendsto (fun N : ℕ ↦ (countBelow N N t : ℝ) / N) atTop (𝓝 (normalCDF t))
+ErdosKacRealCDF : Prop
+  := ∀ t : ℝ, Tendsto (fun x : ℝ ↦ (countBelow ⌊x⌋₊ x t : ℝ) / x) atTop (𝓝 (normalCDF t))
+```
+
+`#print axioms` 对上述三个目标定义及核查脚本中的已证引理均输出 `[propext, Classical.choice, Quot.sound]`。源码扫描未发现证明占位或新公理。完整定理有证明后，须对其重新运行 `#print axioms`。
+
+依赖风险与可复用接口见 [LIBRARY_AUDIT.md](LIBRARY_AUDIT.md)。E01–E03 的声明不带附加假设，证明待完成。由于尚无最终定理证明，现阶段的公理检查针对已证引理和目标定义本身。
+
+## 2026-12-09 阶段 1 · 数学对象与基础引理
+
+按 Blueprint §3 逐项复核 B01–B07 的陈述、证明及依赖。B01、B02、B03、B05 沿用原有证明。B04、B06、B07 以前的命题定义已由证明完毕的定理替代。中心化指标沿用原定义，补全 L01 的绝对值界，并将截断中心化和写为整除指标和减去素数倒数和。
+
+| ID | 定理 | 数学复核 |
+| --- | --- | --- |
+| B01 | [`card_sample`](ErdosKac/Basic.lean#L13)、[`average_one`](ErdosKac/Basic.lean#L33) | 样本是 `Icc 1 N`，基数公式含 `N = 0`，平均恒等式要求 `0 < N`。 |
+| B02 | [`omega_eq_sum_indicators`](ErdosKac/Indicators.lean#L20) | `n > 0` 时每个素因子不超过 `n`，由有限集去重，每个只计一次。 |
+| B03 | [`count_multiples`](ErdosKac/Basic.lean#L40) | `Nat.card_multiples'` 对应排除 0 的区间。测试文件验证 Nat 商等于实数商下整。 |
+| B04 | [`floor_count_error`](ErdosKac/ArithmeticAverage.lean#L11) | `d > 0`，用 B03 和下整的上下界得到绝对误差至多 1。 |
+| B05 | [`prod_distinct_primes_dvd`](ErdosKac/ArithmeticAverage.lean#L19) | `PrimeSet` 的有限集合保证互异和素性。空素数集时乘积为 1。 |
+| B06 | [`count_coprime`](ErdosKac/ArithmeticAverage.lean#L67) | 由 `μ * ζ = 1` 把互素指标写成公因子上的 Möbius 和。反演 `∑_{d∣m} φ(d)=m`，识别主项 `Nφ(m)/m`。每个因子的误差由 B04 和 `|μ(d)|≤1` 控制，总界为 `m.divisors.card`。适用于 `m = 1` 及 `N = 0`。 |
+| B07 | [`omega_split`](ErdosKac/Indicators.lean#L54) | 对 `n > 0` 和任意实数 `z`，由素数非零把下整条件转换成 `p ≤ z`，与 `z < p` 互补。覆盖 `n = 1` 的空素因子集合、负截断及 `p = z` 的等号。 |
+| L01 | [`centered_indicator_cases`](ErdosKac/Indicators.lean#L29)、[`centered_indicator_abs_le_one`](ErdosKac/Indicators.lean#L34) | 对素数 `p`，`0 ≤ 1/p ≤ 1`，直接控制整除和不整除两种取值。 |
+
+### 阶段 1 验收
+
+沿用阶段 0 的 Lean 4.33.1 与 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`。在当前 Windows 工作区完成以下验证。
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `lake build` | 退出码 0，3,148 个任务完成，无警告。日志为 `.lake/stage1-build.log`。 |
+| `lake env lean Checks/LibraryAudit.lean` | 退出码 0，新增的下整、Möbius 反演和欧拉函数求和接口通过检查。日志为 `.lake/stage1-library.log`。 |
+| `lake env lean Checks/Project.lean` | 退出码 0，B01–B07 和中心化指标的相关定理均完成公理依赖检查。日志为 `.lake/stage1-project.log`。 |
+
+上述阶段定理的 `#print axioms` 输出均为 `[propext, Classical.choice, Quot.sound]`。源码扫描未见 `sorry`、`admit` 或自定义公理。此阶段 Git 提交同时收入尚未提交的阶段 0 工程基线。
