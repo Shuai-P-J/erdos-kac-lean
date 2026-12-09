@@ -8,12 +8,12 @@ This project formalizes the classical Erdős–Kac theorem using the fixed-order
 
 Let $\omega(n)$ be the number of distinct prime divisors of the positive integer $n$, and let $\Phi$ be the cumulative distribution function of the standard normal distribution. For every $t\in\mathbb{R}$,
 
-$$
+```math
 \lim_{x\to+\infty}\frac{1}{x}\,
-\#\left\{1\le n\le\lfloor x\rfloor :
-\frac{\omega(n)-\log\log x}{\sqrt{\log\log x}}\le t\right\}
+\left|\left\{1\le n\le\lfloor x\rfloor :
+\frac{\omega(n)-\log\log x}{\sqrt{\log\log x}}\le t\right\}\right|
 =\Phi(t).
-$$
+```
 
 The sample endpoint is $\lfloor x\rfloor$. The denominator, centering, and scaling use $x$ itself. The main declaration is [`ErdosKac.erdos_kac_real_cdf`](ErdosKac/Main.lean#L135), available after `import ErdosKac`.
 
