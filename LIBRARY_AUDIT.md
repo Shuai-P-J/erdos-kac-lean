@@ -37,12 +37,20 @@
 
 ## 有限算术、配对与截断
 
+### 阶段 3 的 Library-first 调查
+
+2026-12-09，使用固定 Mathlib checkout 核对 L01–L05、A01–A04。L01–L03、L05、A01–A02 已有项目证明。L04 可用 `abs_add_le`、`abs_pow`、`pow_le_pow_of_le_one` 和 `local_moment_two`。A03 可用 `Finset.prod_add` 在素数支撑集的幂集上展开，并用 `Finset.card_powerset` 计数。A04 可用 `Finset.card_image_le` 和 `Fintype.card_fun`。在有限积、Bernoulli 分布及筛法模块中未发现与 A03 同型的逐元组误差界。
+
+Loogle 查询 `Finset.powerset, Finset.prod, HAdd.hAdd`、`Finset.image, Finset.card` 与 `abs, HPow.hPow`。LeanSearch 分别检索有限积的子集展开、单位区间内幂的界和有限函数的数目。命中结果包括 `Finset.prod_add`、`Finset.card_image_le`、`pow_le_pow_of_le_one` 和 `Fintype.card_fun`，并在固定 checkout 核验。[Loogle](https://loogle.lean-lang.org/) · [LeanSearch](https://leansearch.net/)
+
+公开仓库调查核对了 Runming He 在 `60a2004452b6610ea69302b31bf66bd8365ff60e` 的 `ek_moment_compare`。该证明在长度为 `k` 的位置集合上展开，并把概率模型表示为对素数子集的加权和。它给出整体比较，Blueprint 的 A03 要求先按素数重数分组并给出 `2 ^ (support u).card` 的逐元组界。PrimeNumberTheoremAnd 和相关 Selberg 筛搜索命中的是筛权与余项估计。阶段 3 采用固定 Mathlib 的通用引理与项目已证接口，按 Blueprint 完成支撑集上的估计。[Runming He 的比较定理](https://github.com/HeRunming/erdos-kac-lean/blob/60a2004452b6610ea69302b31bf66bd8365ff60e/ErdosKac/Proof.lean#L957) · [Selberg 筛接口](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/SelbergSieve.html)
+
 | 节点 | 已核验接口 | 项目工作 |
 | --- | --- | --- |
 | B01–B04 | `Nat.card_Icc`、`ArithmeticFunction.cardDistinctFactors_apply`、`Nat.mem_primeFactors`、`Nat.mem_primesLE`、`Nat.card_multiples'`、`Nat.floor_div_eq_div`、`Nat.floor_le`、`Nat.lt_floor_add_one` | B04 将 Nat 商识别为实数商的下整并控制误差。 |
 | B05–B07 | `Finset.prod_primes_dvd`、`ArithmeticFunction.coe_moebius_mul_coe_zeta`、`ArithmeticFunction.abs_moebius_le_one`、`ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq`、`Nat.sum_totient`、`Finset.card_filter_add_card_filter_not` | B05 复用乘积整除定理。B06 依照 Note 用 Möbius 反演导出互素计数和主项。B07 将素因子按实数截断分为两个互补集合。 |
-| L01–L05 | `Finset.prod_eq_zero`、实数代数及幂 | 已证中心化指标的绝对值界、局部一阶矩、二阶矩和单次消失。L04 仍需把高次幂控制在二次幂之下。 |
-| A01–A04 | `Fintype.sum_pow`、`Finset.prod_fiberwise_of_maps_to'`、`Finset.prod_add`、`Fintype.card_piFinset_const` | 已证明有序元组展开和重数重组。A03 需证明子集系数界、乘积整除指标恒等式和主项展开。A04 再求和。 |
+| L01–L05 | `Finset.prod_eq_zero`、`abs_add_le`、`abs_pow`、`pow_le_pow_of_le_one` | L04 将两个非负底数的高次幂控制在二次幂之下，并用 L03 识别方差。其余局部引理已复验。 |
+| A01–A04 | `Fintype.sum_pow`、`Finset.prod_fiberwise_of_maps_to'`、`Finset.prod_add`、`Finset.abs_prod`、`Finset.prod_inv_distrib`、`Finset.card_powerset`、`Finset.card_image_le`、`Fintype.card_pi` | A03 证明子集系数界、乘积整除指标恒等式和主项展开。A04 用支撑集基数界统一逐元组误差，再对全部有序元组求和。 |
 | C01–C02 | `Finpartition.ofSetoid`、`Finpartition.mem_part_ofSetoid_iff_rel`、`Finpartition.sum_card_parts` | 已定义按标号纤维的分拆。仍需证明块数等于不同标号数，并处理等号情形。 |
 | C03–C06 | `Fintype.card_embedding_eq`、`Finset.sum_pow_eq_sum_piAntidiag` | 已核对有限映射和计数工具。按 partition、pairings、perfect matching、involution、double factorial 检索，未找到所需的无序完全配对计数。需证明递推双射、加权分解、重复标号的并集界，以及固定阶的非配对界。 |
 | M01–M04 | 使用 C04–C06、L05、A04 的项目接口 | 需要具体误差估计。常数依赖于固定阶，有限集合与样本大小可变。 |

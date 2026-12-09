@@ -29,8 +29,25 @@ theorem singleton_vanishes {P k} {u : PrimeTuple P k} {p} (hp : p ∈ support u)
   exact Finset.prod_eq_zero hp (by rw [ha, local_moment_one])
 
 /-- L04. Higher centered local moments are bounded by the local variance. -/
-def LocalMomentBound : Prop :=
-  ∀ p a : ℕ, p.Prime → 2 ≤ a → |localMean p a| ≤ varianceWeight p ∧ varianceWeight p ≤ b p
+theorem local_moment_bound {p a : ℕ} (hp : p.Prime) (ha : 2 ≤ a) :
+    |localMean p a| ≤ varianceWeight p ∧ varianceWeight p ≤ b p := by
+  have hb₀ : 0 ≤ b p := inv_nonneg.mpr (Nat.cast_nonneg p)
+  have hb₁ : b p ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast hp.one_lt.le)
+  have hc₀ : 0 ≤ 1 - b p := sub_nonneg.mpr hb₁
+  have hc₁ : 1 - b p ≤ 1 := sub_le_self 1 hb₀
+  constructor
+  · calc
+      |localMean p a| ≤ b p * (1 - b p) ^ a + (1 - b p) * b p ^ a := by
+        unfold localMean
+        simpa only [abs_mul, abs_pow, abs_neg, abs_of_nonneg hb₀, abs_of_nonneg hc₀] using
+          abs_add_le (b p * (1 - b p) ^ a) ((1 - b p) * (-b p) ^ a)
+      _ ≤ b p * (1 - b p) ^ 2 + (1 - b p) * b p ^ 2 :=
+        add_le_add
+          (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hc₀ hc₁ ha) hb₀)
+          (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hb₀ hb₁ ha) hc₀)
+      _ = varianceWeight p := by rw [← local_moment_two]; simp [localMean]
+  · unfold varianceWeight
+    exact mul_le_of_le_one_right hb₀ hc₁
 
 /-- A01. Expand the power as a sum over ordered prime tuples, GS p. 4. -/
 theorem power_sum_tuple_expansion (P : PrimeSet) (n k : ℕ) :

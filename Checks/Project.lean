@@ -40,9 +40,12 @@ example (N d : ℕ) : ((sample N).filter (d ∣ ·)).card = ⌊(N : ℝ) / d⌋�
 #print axioms prime_variance_estimate
 #print axioms local_moment_one
 #print axioms local_moment_two
+#print axioms local_moment_bound
 #print axioms singleton_vanishes
 #print axioms power_sum_tuple_expansion
 #print axioms group_tuple_by_multiplicity
+#print axioms arithmetic_product_average
+#print axioms moment_model_comparison
 #print axioms ErdosKacWeak
 #print axioms ErdosKacNatCDF
 #print axioms ErdosKacRealCDF

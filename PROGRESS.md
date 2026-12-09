@@ -36,12 +36,12 @@ Windows 11 家庭版中文版 x64，build 26300。已使用 Git 2.55.0.windows.5
 | L01 | 已证 | Indicators，`centered_indicator_cases`、`centered_indicator_abs_le_one` |
 | L02 | 已证 | LocalMoments，`local_moment_one` |
 | L03 | 已证 | LocalMoments，`local_moment_two` |
-| L04 | 待证声明 | LocalMoments，L01 |
+| L04 | 已证 | LocalMoments，`local_moment_bound`，L03 |
 | L05 | 已证 | LocalMoments，L02，`singleton_vanishes` |
 | A01 | 已证 | LocalMoments，`power_sum_tuple_expansion` |
 | A02 | 已证 | LocalMoments，`group_tuple_by_multiplicity` |
-| A03 | 待证声明 | ArithmeticAverage，B04、B05、A02、L01 |
-| A04 | 待证声明 | ArithmeticAverage，A01、A03 |
+| A03 | 已证 | ArithmeticAverage，`arithmetic_product_average`，B04、B05、A02、L01 |
+| A04 | 已证 | ArithmeticAverage，`moment_model_comparison`，A01、A03 |
 | C01 | 部分已定义 | Pairing，已有 `fiberPartition`，块数等式待证，A02 |
 | C02 | 待证声明 | Pairing，C01 |
 | C03 | 待证声明 | Pairing，C01 |
@@ -150,3 +150,31 @@ P02 采用 Blueprint 允许的已有初等证明。移植部分以阶乘和 Abel
 | `lake env lean Checks/Project.lean` | 退出码 0。移植定理、P01–P03 及方差和恒等式的 `#print axioms` 均只报告 `[propext, Classical.choice, Quot.sound]`。日志为 `.lake/stage2-project.log`。 |
 
 最终三项验证均无警告。项目源码扫描未见 `sorry`、`admit` 或自定义公理。
+
+## 2026-12-09 阶段 3 · 素数整除的近似独立性
+
+复验 L01–L03、L05、A01–A02 的原有证明。L04、A03、A04 已由有完整证明的定理替换。当前 Lean 和 Mathlib 锁文件与阶段 2 一致。
+
+| ID | 定理 | 数学陈述与复用 |
+| --- | --- | --- |
+| L01 | [`centered_indicator_cases`](ErdosKac/Indicators.lean#L29)、[`centered_indicator_abs_le_one`](ErdosKac/Indicators.lean#L34) | Note §4 的 `f_p(n) = 1_{p∣n} − 1/p` 的两个取值及素数情形的绝对值界。复验原证明。 |
+| L02 | [`local_moment_one`](ErdosKac/LocalMoments.lean#L19) | `g(p,1) = 0`。原证明使用实数环运算。 |
+| L03 | [`local_moment_two`](ErdosKac/LocalMoments.lean#L22) | `g(p,2) = v_p`。原证明使用实数环运算。 |
+| L04 | [`local_moment_bound`](ErdosKac/LocalMoments.lean#L32) | 素数 `p`、`a ≥ 2` 时 `abs(g(p,a)) ≤ v_p ≤ 1/p`。用 `abs_add_le`、`pow_le_pow_of_le_one` 和 L03。 |
+| L05 | [`singleton_vanishes`](ErdosKac/LocalMoments.lean#L27) | 一次出现的标号使 `G(u) = 0`。复验 L02 与 `Finset.prod_eq_zero` 的调用。 |
+| A01 | [`power_sum_tuple_expansion`](ErdosKac/LocalMoments.lean#L53) | `S_P(n)^k` 展开为有序 `k` 元组的乘积之和。复验 `Fintype.sum_pow`。 |
+| A02 | [`group_tuple_by_multiplicity`](ErdosKac/LocalMoments.lean#L59) | 元组乘积等于按不同素数及重数分组的乘积。复验 `Finset.prod_fiberwise_of_maps_to'`。 |
+| A03 | [`arithmetic_product_average`](ErdosKac/ArithmeticAverage.lean#L128) | 对每个元组，样本乘积和与 `N * G(u)` 的绝对差至多为 `2 ^ (support u).card`。用 `Finset.prod_add`、B04、B05、A02 和 `Finset.card_powerset`。 |
+| A04 | [`moment_model_comparison`](ErdosKac/ArithmeticAverage.lean#L188) | 对 `N > 0`，样本矩与模型矩的绝对差至多为 `2^k * card(P)^k / N`。用 A01、A03、`Finset.card_image_le` 和有限函数基数。 |
+
+Note §4 与 Granville–Soundararajan Proposition 2 的局部因子和元组展开在 L01–L05、A01–A02 中逐项对应。A03 按 Blueprint §4 在不同素数的集合 `Q` 上把 `f_p^{a_p}` 写成 `B_p + D_p X_p`。两类系数绝对值至多为 1，子集上的整除指标积化为对子集模数的一个整除指标。B04 控制每项误差，`Finset.prod_inv_distrib` 给出主项 `N * tupleMean u`。这个论证覆盖空子集和零阶元组。平方自由数 `R` 含 `s` 个素因子时，按 gcd 分组的除数函数之和实际为 `3^s`。A03 的 `2^s` 来自支撑集的子集个数。
+
+按 Git 增加行计数，L04 新增 19 行，A03 新增 96 行（含两个私有辅助引理），A04 新增 23 行，另有 3 行模块导入。阶段证明源码共新增 141 行，删除 9 行旧声明。检查脚本另新增 13 行。
+
+| 验证命令 | 实际结果 |
+| --- | --- |
+| `lake build` | 退出码 0，3,683 个任务完成。日志为 `.lake/stage3-build.log`。 |
+| `lake env lean Checks/LibraryAudit.lean` | 退出码 0。日志为 `.lake/stage3-library.log`。 |
+| `lake env lean Checks/Project.lean` | 退出码 0。九个节点的十条定理均只依赖 `[propext, Classical.choice, Quot.sound]`。日志为 `.lake/stage3-project.log`。 |
+
+最终三项验证均无警告。源码扫描未见 `sorry`、`admit` 或自定义公理。复用来源、接口用途和外部候选的差异记入 [LIBRARY_AUDIT.md](LIBRARY_AUDIT.md)。

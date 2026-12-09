@@ -22,7 +22,7 @@ open Filter Topology MeasureTheory ProbabilityTheory
 #check Nat.totient_eq_mul_prod_factors
 #check Finset.card_filter_add_card_filter_not
 
--- P01–P03. The last three estimates in P02 still require a proof.
+-- P01–P03. Summability and analytic number theory interfaces.
 #check Nat.Primes.summable_rpow
 #check Nat.Primes.not_summable_one_div
 #check Real.summable_nat_pow_inv
@@ -40,6 +40,15 @@ example : Summable (fun p : Nat.Primes ↦ (p : ℝ) ^ (-2 : ℝ)) :=
 #check Fintype.sum_pow
 #check Finset.prod_fiberwise_of_maps_to'
 #check Finset.prod_add
+#check Finset.card_powerset
+#check Finset.abs_prod
+#check Finset.prod_le_one
+#check Finset.prod_inv_distrib
+#check Finset.abs_sum_le_sum_abs
+#check Finset.card_image_le
+#check Fintype.card_fun
+#check pow_le_pow_of_le_one
+#check pow_le_pow_right₀
 #check Fintype.card_piFinset_const
 #check Finpartition.ofSetoid
 #check Finpartition.mem_part_ofSetoid_iff_rel

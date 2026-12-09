@@ -1,7 +1,10 @@
 import ErdosKac.LocalMoments
 import Mathlib.Algebra.BigOperators.Associated
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Floor.Semifield
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 namespace ErdosKac
@@ -84,15 +87,127 @@ theorem count_coprime (N : ℕ) {m : ℕ} (hm : 0 < m) :
         (floor_count_error N (Nat.pos_of_mem_divisors hd)) (abs_nonneg _) zero_le_one
     _ = _ := by simp
 
-/-- A03. GS Proposition 2 with the Blueprint's subset-expansion error bound. -/
-def ArithmeticProductAverage : Prop :=
-  ∀ (P : PrimeSet) (k N : ℕ) (u : PrimeTuple P k),
-    |(∑ n ∈ sample N, ∏ i, centeredFactor (u i) n) - N * tupleMean u| ≤ 2 ^ (support u).card
+private theorem prod_indicator_eq_indicator_prod {P : PrimeSet} (T : Finset ↥P.primes) (n : ℕ) :
+    (∏ p ∈ T, indicator p n) = indicator (∏ p ∈ T, (p : ℕ)) n := by
+  let Q : PrimeSet :=
+    ⟨T.map (Function.Embedding.subtype _), fun p hp ↦ by
+      obtain ⟨q, _, rfl⟩ := Finset.mem_map.mp hp
+      exact P.isPrime q q.property⟩
+  have hdiv : (∏ p ∈ T, (p : ℕ)) ∣ n ↔ ∀ p ∈ T, (p : ℕ) ∣ n := by
+    simpa [Q, Finset.prod_map, Finset.mem_map] using prod_distinct_primes_dvd Q n
+  simp only [indicator, hdiv]
+  by_cases h : ∀ p ∈ T, (p : ℕ) ∣ n
+  · rw [if_pos h]
+    exact Finset.prod_eq_one (fun p hp ↦ if_pos (h p hp))
+  · rw [if_neg h]
+    push Not at h
+    obtain ⟨p, hp, hnd⟩ := h
+    exact Finset.prod_eq_zero hp (if_neg hnd)
+
+/-- The two coefficients in the affine expansion of a power of the centered indicator. -/
+private theorem subset_factor_bounds {p : ℕ} (hp : p.Prime) (a : ℕ) :
+    |(-b p) ^ a| ≤ 1 ∧ |(1 - b p) ^ a - (-b p) ^ a| ≤ 1 := by
+  have hb₀ : 0 ≤ b p := inv_nonneg.mpr (Nat.cast_nonneg p)
+  have hb₁ : b p ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast hp.one_lt.le)
+  have hc₀ : 0 ≤ 1 - b p := sub_nonneg.mpr hb₁
+  have hc₁ : 1 - b p ≤ 1 := sub_le_self 1 hb₀
+  constructor
+  · rw [abs_pow, abs_neg, abs_of_nonneg hb₀]
+    exact pow_le_one₀ hb₀ hb₁
+  · rcases Nat.eq_zero_or_pos a with rfl | ha
+    · simp
+    calc
+      _ ≤ |(1 - b p) ^ a| + |(-b p) ^ a| := abs_sub _ _
+      _ = (1 - b p) ^ a + b p ^ a := by simp only [abs_pow, abs_neg, abs_of_nonneg hc₀,
+        abs_of_nonneg hb₀]
+      _ ≤ (1 - b p) ^ 1 + b p ^ 1 :=
+        add_le_add (pow_le_pow_of_le_one hc₀ hc₁ ha) (pow_le_pow_of_le_one hb₀ hb₁ ha)
+      _ = 1 := by simp
+
+/-- A03. GS Proposition 2 with the Blueprint's subset expansion on distinct primes. -/
+theorem arithmetic_product_average (P : PrimeSet) (k N : ℕ) (u : PrimeTuple P k) :
+    |(∑ n ∈ sample N, ∏ i, centeredFactor (u i) n) - N * tupleMean u| ≤
+      2 ^ (support u).card := by
+  let Q := support u
+  let B (p : ↥P.primes) := (-b p) ^ multiplicity u p
+  let D (p : ↥P.primes) := (1 - b p) ^ multiplicity u p - B p
+  let modulus (T : Finset ↥P.primes) := ∏ p ∈ T, (p : ℕ)
+  let coeff (T : Finset ↥P.primes) := (∏ p ∈ T, D p) * ∏ p ∈ Q \ T, B p
+  have hcoeff (T : Finset ↥P.primes) : |coeff T| ≤ 1 := by
+    have hb (p : ↥P.primes) := subset_factor_bounds (P.isPrime p p.property) (multiplicity u p)
+    dsimp only [coeff]
+    rw [abs_mul, Finset.abs_prod, Finset.abs_prod]
+    exact mul_le_one₀ (Finset.prod_le_one (fun _ _ ↦ abs_nonneg _) (fun p _ ↦ (hb p).2))
+      (Finset.prod_nonneg fun _ _ ↦ abs_nonneg _)
+      (Finset.prod_le_one (fun _ _ ↦ abs_nonneg _) (fun p _ ↦ (hb p).1))
+  have hsplit (n : ℕ) (p : ↥P.primes) :
+      centeredFactor p n ^ multiplicity u p = D p * indicator p n + B p := by
+    by_cases h : (p : ℕ) ∣ n <;>
+      simp [centered_indicator_cases, indicator, h, D, B]
+  have hexpand (n : ℕ) :
+      (∏ i, centeredFactor (u i) n) = ∑ T ∈ Q.powerset, coeff T * indicator (modulus T) n := by
+    rw [group_tuple_by_multiplicity]
+    simp_rw [hsplit, Finset.prod_add]
+    refine Finset.sum_congr rfl fun T _ ↦ ?_
+    dsimp only [coeff, modulus]
+    rw [Finset.prod_mul_distrib, prod_indicator_eq_indicator_prod]
+    ring
+  have hsample : (∑ n ∈ sample N, ∏ i, centeredFactor (u i) n) =
+      ∑ T ∈ Q.powerset, coeff T * (((sample N).filter (modulus T ∣ ·)).card : ℝ) := by
+    simp_rw [hexpand]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun T _ ↦ ?_
+    rw [← Finset.mul_sum]
+    simp [indicator]
+  have hmodel : (N : ℝ) * tupleMean u =
+      ∑ T ∈ Q.powerset, coeff T * ((N : ℝ) / modulus T) := by
+    have hlocal (p : ↥P.primes) : localMean p (multiplicity u p) = D p * b p + B p := by
+      dsimp only [localMean, D, B]
+      ring
+    have hinv (T : Finset ↥P.primes) : (∏ p ∈ T, b p) = (modulus T : ℝ)⁻¹ := by
+      simp only [b, modulus, Nat.cast_prod, Finset.prod_inv_distrib]
+    simp_rw [tupleMean, hlocal, Finset.prod_add, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun T _ ↦ ?_
+    rw [Finset.prod_mul_distrib, hinv, div_eq_mul_inv]
+    dsimp only [coeff]
+    ring
+  rw [hsample, hmodel, ← Finset.sum_sub_distrib]
+  simp_rw [← mul_sub]
+  calc
+    _ ≤ ∑ T ∈ Q.powerset, |coeff T *
+        ((((sample N).filter (modulus T ∣ ·)).card : ℝ) - (N : ℝ) / modulus T)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _T ∈ Q.powerset, (1 : ℝ) := by
+      refine Finset.sum_le_sum fun T _ ↦ ?_
+      have hpos : 0 < modulus T := Finset.prod_pos (fun p _ ↦ (P.isPrime p p.property).pos)
+      rw [abs_mul]
+      exact mul_le_one₀ (hcoeff T) (abs_nonneg _) (floor_count_error N hpos)
+    _ = _ := by simp [Finset.card_powerset, Q]
 
 /-- A04. Summing the A03 error over all ordered tuples. -/
-def MomentModelComparison : Prop :=
-  ∀ (P : PrimeSet) (k N : ℕ), 0 < N →
+theorem moment_model_comparison (P : PrimeSet) (k N : ℕ) (hN : 0 < N) :
     |average N (fun n ↦ truncated P n ^ k) - modelMoment P k| ≤
-      (2 : ℝ) ^ k * (P.primes.card : ℝ) ^ k / N
+      (2 : ℝ) ^ k * (P.primes.card : ℝ) ^ k / N := by
+  have hN' : 0 < (N : ℝ) := by exact_mod_cast hN
+  have hsum : (∑ n ∈ sample N, truncated P n ^ k) =
+      ∑ u : PrimeTuple P k, ∑ n ∈ sample N, ∏ i, centeredFactor (u i) n := by
+    simp_rw [power_sum_tuple_expansion]
+    exact Finset.sum_comm
+  have hnorm : average N (fun n ↦ truncated P n ^ k) - modelMoment P k =
+      ((∑ n ∈ sample N, truncated P n ^ k) - N * modelMoment P k) / N := by
+    unfold average
+    rw [sub_div, mul_comm (N : ℝ), mul_div_cancel_right₀ _ hN'.ne']
+  rw [hnorm, abs_div, abs_of_pos hN']
+  apply div_le_div_of_nonneg_right _ hN'.le
+  rw [hsum, modelMoment, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ u : PrimeTuple P k, |(∑ n ∈ sample N, ∏ i, centeredFactor (u i) n) - N * tupleMean u| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _u : PrimeTuple P k, (2 : ℝ) ^ k := by
+      refine Finset.sum_le_sum fun u _ ↦ (arithmetic_product_average P k N u).trans ?_
+      have hcard : (support u).card ≤ k := by
+        simpa [support] using (Finset.card_image_le (s := Finset.univ) (f := u))
+      exact pow_le_pow_right₀ (by norm_num) hcard
+    _ = _ := by simp [PrimeTuple, mul_comm]
 
 end ErdosKac
