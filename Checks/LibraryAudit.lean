@@ -53,6 +53,21 @@ example : Summable (fun p : Nat.Primes ↦ (p : ℝ) ^ (-2 : ℝ)) :=
 #check Finpartition.ofSetoid
 #check Finpartition.mem_part_ofSetoid_iff_rel
 #check Finpartition.sum_card_parts
+#check Finpartition.equivSigmaParts
+#check Finset.equivFinOfCardEq
+#check Fintype.card_equiv
+#check Fintype.card_sigma
+#check Fintype.card_pi
+#check Fintype.sum_sigma
+#check Fintype.sum_equiv
+#check Fintype.prod_equiv
+#check Finset.sum_subtype
+#check Finset.prod_sdiff
+#check Finset.card_powersetCard
+#check Equiv.sigmaCongr
+#check Equiv.embeddingCongr
+#check Fintype.prod_sum
+#check Fintype.sum_prod_type
 #check Fintype.card_embedding_eq
 #check Finset.sum_pow_eq_sum_piAntidiag
 

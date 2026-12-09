@@ -178,3 +178,11 @@ Note §4 与 Granville–Soundararajan Proposition 2 的局部因子和元组展
 | `lake env lean Checks/Project.lean` | 退出码 0。九个节点的十条定理均只依赖 `[propext, Classical.choice, Quot.sound]`。日志为 `.lake/stage3-project.log`。 |
 
 最终三项验证均无警告。源码扫描未见 `sorry`、`admit` 或自定义公理。复用来源、接口用途和外部候选的差异记入 [LIBRARY_AUDIT.md](LIBRARY_AUDIT.md)。
+
+## 2026-12-09 阶段 4 · 分拆、配对与 Linux 验证
+
+C01–C02 的纤维分拆和支撑集界已通过检查，位置分拆与注入标号的实现位于 `ErdosKac/Partitions.lean`。C03–C06 的配对计数、带权配对和、碰撞界及非配对项界位于 `ErdosKac/Pairing.lean`。Linux 首次构建在有限函数求和与过滤集合的实例推断上报错。为两个私有求和引理显式传入定义域的 `DecidableEq`，并使用 `Finset.subset_univ` 证明过滤结果包含于全体函数，随后构建通过。
+
+在 Linux x86_64 的 Lean 4.33.1 和仓库锁定的 Mathlib 下，`lake build` 完成 3,684 个任务，`lake env lean Checks/LibraryAudit.lean` 和 `lake env lean Checks/Project.lean` 均退出 0。阶段 4 已核查的引理只依赖 `propext`、`Classical.choice` 和 `Quot.sound`。日志分别位于 `.lake/server-stage4-build.log`、`.lake/server-stage4-library.log` 和 `.lake/server-stage4-project.log`。Lake 报告上传的依赖工作区有本地变更，九个依赖的已跟踪内容在忽略行尾与文件模式差异后均与锁定提交一致。
+
+M01–M04 仍为待证明的 `Prop` 定义。下一证明节点为 M01。

@@ -56,6 +56,21 @@ Loogle 查询 `Finset.powerset, Finset.prod, HAdd.hAdd`、`Finset.image, Finset.
 | M01–M04 | 使用 C04–C06、L05、A04 的项目接口 | 需要具体误差估计。常数依赖于固定阶，有限集合与样本大小可变。 |
 | T01–T06 | `Nat.primesLE_card_eq_primeCounting`、`Nat.prod_primeFactors_dvd`、`Real.log_rpow`、`Finset.sum_mul_sq_le_sq_mul_sq`、`add_pow` | 还需把素数集合上下界接到截断，完成整除乘积、实幂、绝对矩比较、二项式误差及归一化极限。 |
 
+### 阶段 4 的 Library-first 调查
+
+固定 Mathlib 的 `Finpartition.ofSetoid`、`equivSigmaParts`、`sum_card_parts` 已覆盖纤维分拆、块内枚举和块大小求和。有限排列、依赖和积的基数以及双阶乘公式均有现成接口。检查了 `SimpleGraph.Matching` 与 `Order.Partition.Equipartition`，适用接口分别涉及匹配的存在性或偶基数、分块大小与平均值。Loogle 的 `Function.Involutive, Fintype.card` 未命中，另检索 `Finpartition, Fintype.card` 与幂集基数，并通过 LeanSearch 查配对与纤维的表达。公开仓库检索了 PrimeNumberTheoremAnd 与 Erdős–Kac Lean 项目，范围内未发现直接可用的无序二元分拆计数。阶段 4 从固定 Mathlib 的分拆枚举和有限基数定理构造所需的计数等价。
+
+| 节点 | 复用接口 | 项目中的连接 |
+| --- | --- | --- |
+| C01 | `Finpartition.mem_part_ofSetoid_iff_rel`、`part_surjOn`、`Equiv.ofBijective`、`Fintype.sum_sigma` | 带注入素数标号的分拆与元组双射，重数等于块基数，并保持对应的局部矩乘积。 |
+| C02 | `Finpartition.sum_card_parts`、`Finset.sum_le_sum`、`Finset.sum_lt_sum` | 从块大小求和推出支撑集基数上界及等号条件。 |
+| C03 | `Finpartition.equivSigmaParts`、`Equiv.sigmaCongr`、`Fintype.card_equiv`、`Fintype.card_sigma`、`Fintype.card_pi` | 对块和块内位置排序，证明有序数据与所有位置双射等价，然后消去排序选择数。 |
+| C04 | C01、C03、L03、`Equiv.embeddingCongr`、`Finset.equivFinOfCardEq`、`Fintype.sum_equiv` | 用等价重标号，证明每个配对分拆的权重和都等于同一个互异标号和。 |
+| C05 | `Finset.powersetCard`、`card_powersetCard`、`prod_sdiff`、`Fintype.prod_sum` 和 `Fintype.sum_prod_type` | 对一个无序位置对，将有共同标号的两个位置合并。对所有位置对求和给出碰撞并集上界。 |
+| C06 | C01、C02、L04、L05、`Finset.abs_prod`、`Finset.sum_le_sum_of_subset_of_nonneg` | 在每个分拆上用非负权重放宽标号注入限制，并以位置分拆总数加一选取仅依赖阶数的常数。 |
+
+Linux 构建复验确认，两个私有有限函数求和引理须让调用方提供定义域的 `DecidableEq`，使求和使用相同的函数空间实例。C06 用 `Finset.subset_univ` 直接证明过滤集合的包含关系。库接口、公理检查和构建均通过，详见 [PROGRESS.md](PROGRESS.md)。
+
 ## 高斯矩、矩方法与分布
 
 | 节点 | 已核验接口 | 项目工作 |

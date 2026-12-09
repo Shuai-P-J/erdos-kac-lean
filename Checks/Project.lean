@@ -22,6 +22,25 @@ example : ErdosKacRealCDF =
 example (N d : ℕ) : ((sample N).filter (d ∣ ·)).card = ⌊(N : ℝ) / d⌋₊ := by
   rw [count_multiples, Nat.floor_div_eq_div]
 
+example : Nat.card (PairPartitions 0) = 1 :=
+  (pairing_count_eq_div 0).trans (by decide)
+
+example : Nat.card (PairPartitions 1) = 1 :=
+  (pairing_count_eq_div 1).trans (by decide)
+
+example (P : PrimeSet) :
+    (∑ u : PrimeTuple P 0, if ∀ p ∈ support u, multiplicity u p = 2
+      then 0 else |tupleMean u|) = 0 := by
+  classical
+  simp [support]
+
+example (P : PrimeSet) (h : P.primes = ∅) {m : ℕ} (hm : 0 < m) :
+    injectiveWeight P m = 0 := by
+  classical
+  have : IsEmpty ↥P.primes := ⟨fun p ↦ by simpa [h] using p.property⟩
+  have : IsEmpty (Fin m ↪ ↥P.primes) := ⟨fun q ↦ isEmptyElim (q ⟨0, hm⟩)⟩
+  simp [injectiveWeight]
+
 #print axioms card_sample
 #print axioms average_one
 #print axioms omega_eq_sum_indicators
@@ -46,6 +65,18 @@ example (N d : ℕ) : ((sample N).filter (d ∣ ·)).card = ⌊(N : ℝ) / d⌋�
 #print axioms group_tuple_by_multiplicity
 #print axioms arithmetic_product_average
 #print axioms moment_model_comparison
+#print axioms tuplePartitionEquiv
+#print axioms labelled_multiplicity
+#print axioms fiber_partition_count
+#print axioms no_singletons_support
+#print axioms no_singletons_card_le
+#print axioms pairing_count
+#print axioms pairing_count_eq_div
+#print axioms paired_weighted_sum
+#print axioms collision_bound
+#print axioms collision_difference_eq_zero
+#print axioms nonpair_contribution
+#print axioms nonpair_contribution_all
 #print axioms ErdosKacWeak
 #print axioms ErdosKacNatCDF
 #print axioms ErdosKacRealCDF
