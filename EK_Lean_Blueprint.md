@@ -19,7 +19,7 @@
 
 项目必须记录固定 Lean 和 Mathlib 版本。最终声明不允许 sorryAx、未证明的自定义公理或隐含数论/概率论假设。允许标准 Lean 公理 propext、Classical.choice、Quot.sound。已有可信 Mathlib 定理可直接引用。不可直接引用已有 EK 定理来构造本项目的最终证明。
 
-当前实现已验证 41 个节点。下文保留数学蓝图与最初的实现顺序。定理入口以 [README.md](README.md) 和源码为准，阶段验收结果见 [PROGRESS.md](PROGRESS.md)。
+经典定理已验证 41 个节点。第 6 节记录后续筛法推广。下文保留经典定理的数学蓝图与最初的实现顺序。定理入口以 [README.md](README.md) 和源码为准，阶段验收结果见 [PROGRESS.md](PROGRESS.md)。
 
 ## 1. 对原文和 Note 的修正
 
@@ -223,3 +223,16 @@ N=floor x。N/x→1，L_N 与 L_x=log log x 的差趋于 0，sqrt(L_N/L_x)→1�
 - 第一阶段可展示：原文错误修正、可编译的 A03/A04、确定的 Blueprint 和可复现编译记录。
 - 中间阶段可展示：已验证的所有固定阶矩估计 T06；如果尚未完成概率桥接，明确 EK 本身尚未形式化完成。
 - 完整交付：E03 通过全部验收，并提交完整证明仓库、依赖版本与自然语言证明对照。按照课程要求如实声明 AI 辅助使用情况。
+
+## 6. Sieve extension
+
+This extension follows revised course Note §6 and Granville–Soundararajan, Propositions 3–4. Put $b_p=h(p)/p$, $V=\sum_{p\in P}g(p)^2b_p(1-b_p)$, and $\mu=\sum_{p\in P}b_p$. For a squarefree modulus $d$ supported on $P$, $r_d$ is the observed divisibility count minus the sample size times $\prod_{p\mid d}b_p$.
+
+| Node | Mathematical step | Lean |
+| --- | --- | --- |
+| S01 | Represent a multiset by an indexed sample. Expand products over subsets to group the discrepancy by squarefree modulus. | [Sieve](ErdosKac/Sieve.lean) |
+| S02 | Use singleton cancellation in the model. The terms with only pairs give the even Gaussian coefficient. Count label collisions. | [Pairing](ErdosKac/Pairing.lean), [WeightedMoments](ErdosKac/WeightedMoments.lean) |
+| S03–S04 | Bound the nonpair partitions by choosing two distinguished slots per block. Sum by the difference from a full pairing and bound the weighted even and odd moments. Set all weights to one for the unweighted result. | [PartitionCount](ErdosKac/PartitionCount.lean), [WeightedMoments](ErdosKac/WeightedMoments.lean), [SieveOddOrder](ErdosKac/SieveOddOrder.lean) |
+| S06 | If $k^3\le\mu$, bound the arithmetic remainder by $e M^k\mu^k\sum_{d\in D_k}|r_d|$. In the uniform weighted range $k^3 M^2\le V$, the density bound implies $k^3\le\mu$. | [Sieve](ErdosKac/Sieve.lean) |
+| A01–A02 (sieve extension) | Normalize each fixed-order moment. Transfer the limit using a bounded truncation difference and a variance ratio tending to one. | [SieveLimit](ErdosKac/SieveLimit.lean) |
+| A03–A04 (sieve extension) | Count reduced polynomial roots, index by the input primes, and obtain the Gaussian moment from the explicit analytic hypotheses. The identity polynomial gives a divergent second moment under the original all-residue center and scale. | [SieveApplications](ErdosKac/SieveApplications.lean) |

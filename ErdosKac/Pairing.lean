@@ -106,7 +106,7 @@ theorem pairing_count_eq_div (m : ℕ) :
 noncomputable def injectiveWeight (P : PrimeSet) (m : ℕ) : ℝ :=
   ∑ q : Fin m ↪ ↥P.primes, ∏ i, varianceWeight (q i)
 
-private theorem pairing_count_real (m : ℕ) :
+theorem pairing_count_real (m : ℕ) :
     (Nat.card (PairPartitions m) : ℝ) = gaussianMomentCoeff (2 * m) := by
   unfold gaussianMomentCoeff
   rw [if_pos (even_two_mul m), show (2 * m) / 2 = m by omega]
@@ -227,40 +227,49 @@ private theorem varianceSum_eq_sum (P : PrimeSet) :
     varianceSum P = ∑ p : ↥P.primes, varianceWeight p :=
   (sum_coe_sort P.primes varianceWeight).symm
 
-private theorem collision_difference (P : PrimeSet) (m : ℕ) :
-    varianceSum P ^ m - injectiveWeight P m =
-      ∑ f : PrimeTuple P m, if Injective f then 0 else ∏ i, varianceWeight (f i) := by
+/-- The sum of products of arbitrary weights over distinct labels. -/
+noncomputable def injectiveSum {P : PrimeSet} (v : ↥P.primes → ℝ) (m : ℕ) : ℝ :=
+  ∑ q : Fin m ↪ ↥P.primes, ∏ i, v (q i)
+
+theorem sum_embedding_prod_le {α β : Type*} [DecidableEq α] [Fintype α] [Fintype β]
+    (v : β → ℝ) (hv : ∀ j, 0 ≤ v j) :
+    (∑ f : α ↪ β, ∏ i, v (f i)) ≤ (∑ j, v j) ^ Fintype.card α := by
+  rw [← sum_label_products (α := α) v,
+    sum_embeddings_eq_filter (fun f : α → β ↦ ∏ i, v (f i))]
+  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun f _ _ ↦
+    prod_nonneg fun i _ ↦ hv (f i)
+
+private theorem collision_difference {P : PrimeSet} (v : ↥P.primes → ℝ) (m : ℕ) :
+    (∑ p, v p) ^ m - injectiveSum v m =
+      ∑ f : PrimeTuple P m, if Injective f then 0 else ∏ i, v (f i) := by
   classical
-  have h := sum_label_products (α := Fin m) (β := ↥P.primes) (fun p ↦ varianceWeight p)
-  rw [Fintype.card_fin, ← varianceSum_eq_sum] at h
-  rw [← h, injectiveWeight,
-    sum_embeddings_eq_filter (fun f : PrimeTuple P m ↦ ∏ i, varianceWeight (f i)),
+  have h := sum_label_products (α := Fin m) (β := ↥P.primes) v
+  rw [Fintype.card_fin] at h
+  rw [← h, injectiveSum,
+    sum_embeddings_eq_filter (fun f : PrimeTuple P m ↦ ∏ i, v (f i)),
     sum_filter, ← sum_sub_distrib]
   refine sum_congr rfl fun f _ ↦ ?_
   by_cases hf : Injective f <;> simp [hf]
 
 /-- There are no collisions in an empty or a one-position tuple. -/
-theorem collision_difference_eq_zero (P : PrimeSet) {m : ℕ} (hm : m ≤ 1) :
-    varianceSum P ^ m - injectiveWeight P m = 0 := by
+theorem weighted_collision_eq_zero {P : PrimeSet} (v : ↥P.primes → ℝ) {m : ℕ} (hm : m ≤ 1) :
+    (∑ p, v p) ^ m - injectiveSum v m = 0 := by
   classical
   have : Subsingleton (Fin m) := ⟨fun i j ↦ Fin.ext (by omega)⟩
-  rw [collision_difference]
+  rw [collision_difference v]
   simp [injective_of_subsingleton]
 
 /-- C05. A union bound over unordered pairs of colliding positions. -/
-theorem collision_bound (P : PrimeSet) (m : ℕ) (_hm : 2 ≤ m) :
-    let D := varianceSum P ^ m - injectiveWeight P m
-    0 ≤ D ∧ D ≤ (m.choose 2 : ℝ) * (∑ p ∈ P.primes, varianceWeight p ^ 2) * varianceSum P ^ (m - 2) := by
+theorem weighted_collision_bound {P : PrimeSet} (v : ↥P.primes → ℝ)
+    (hv : ∀ p, 0 ≤ v p) (m : ℕ) (_hm : 2 ≤ m) :
+    let D := (∑ p, v p) ^ m - injectiveSum v m
+    0 ≤ D ∧ D ≤ (m.choose 2 : ℝ) * (∑ p, v p ^ 2) * (∑ p, v p) ^ (m - 2) := by
   classical
   dsimp only
-  rw [collision_difference]
-  let w (f : PrimeTuple P m) := ∏ i, varianceWeight (f i)
+  rw [collision_difference v]
+  let w (f : PrimeTuple P m) := ∏ i, v (f i)
   let pairs := (univ : Finset (Fin m)).powersetCard 2
-  have hw (f : PrimeTuple P m) : 0 ≤ w f := by
-    refine prod_nonneg fun i _ ↦ ?_
-    have hp := (P.isPrime (f i) (f i).property).one_lt.le
-    exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
-      (sub_nonneg.mpr (inv_le_one_of_one_le₀ (by exact_mod_cast hp)))
+  have hw (f : PrimeTuple P m) : 0 ≤ w f := prod_nonneg fun i _ ↦ hv (f i)
   refine ⟨sum_nonneg (fun f _ ↦ by
     split
     · exact le_rfl
@@ -286,14 +295,29 @@ theorem collision_bound (P : PrimeSet) (m : ℕ) (_hm : 2 ≤ m) :
     _ = _ := by
       rw [sum_comm]
       calc
-        _ = ∑ _T ∈ pairs, (∑ p : ↥P.primes, varianceWeight p ^ 2) * varianceSum P ^ (m - 2) := by
+        _ = ∑ _T ∈ pairs, (∑ p, v p ^ 2) * (∑ p, v p) ^ (m - 2) := by
           refine sum_congr rfl fun T hT ↦ ?_
-          rw [varianceSum_eq_sum]
           exact sum_collision_weight T (mem_powersetCard.mp hT).2
-            (fun p : ↥P.primes ↦ varianceWeight p)
+            v
         _ = _ := by
-          rw [sum_coe_sort P.primes (fun p ↦ varianceWeight p ^ 2)]
           simp [pairs, card_powersetCard, mul_assoc]
+
+theorem collision_difference_eq_zero (P : PrimeSet) {m : ℕ} (hm : m ≤ 1) :
+    varianceSum P ^ m - injectiveWeight P m = 0 := by
+  simpa only [varianceSum_eq_sum, injectiveWeight, injectiveSum] using
+    weighted_collision_eq_zero (fun p : ↥P.primes ↦ varianceWeight p) hm
+
+/-- C05 specialized to the classical local variance weights. -/
+theorem collision_bound (P : PrimeSet) (m : ℕ) (hm : 2 ≤ m) :
+    let D := varianceSum P ^ m - injectiveWeight P m
+    0 ≤ D ∧ D ≤ (m.choose 2 : ℝ) * (∑ p ∈ P.primes, varianceWeight p ^ 2) * varianceSum P ^ (m - 2) := by
+  have hv (p : ↥P.primes) : 0 ≤ varianceWeight p := by
+    exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
+      (sub_nonneg.mpr (inv_le_one_of_one_le₀ (by exact_mod_cast (P.isPrime p p.property).one_lt.le)))
+  have hs : (∑ p : ↥P.primes, varianceWeight p ^ 2) = ∑ p ∈ P.primes, varianceWeight p ^ 2 :=
+    sum_coe_sort P.primes (fun p : ℕ ↦ varianceWeight p ^ 2)
+  simpa only [varianceSum_eq_sum, injectiveWeight, injectiveSum, ← hs] using
+    weighted_collision_bound (fun p : ↥P.primes ↦ varianceWeight p) hv m hm
 
 /-- C06. The non-pairing part with no singleton labels, GS (11) at fixed order. -/
 theorem nonpair_contribution (k : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ P : PrimeSet,

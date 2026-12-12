@@ -2,6 +2,13 @@
 
 当前状态为 **41/41 个 Blueprint 节点已验证**。经典实数端点定理为 [`ErdosKac.erdos_kac_real_cdf`](ErdosKac/Main.lean#L135)。阶段 7 记录最终证明和全部验收结果。
 
+## 2026-12-12 新版 Note
+
+- 新版 §§1–5 对应原有 41 个经典 Erdős–Kac 蓝图节点。以原有项目源码独立复跑完整构建、库接口与目标公理检查，均通过。
+- §6 的筛法有限矩估计覆盖无权及任意有界实权重，包含随阶数一致的算术余项、非配对项和奇阶 Gamma 系数换算。
+- 多项式素数样本的 Lean 定理使用既约类根密度。归一化筛余项、尺度比较及有界去截断是其显式假设。Lean 还验证了恒等多项式在原全剩余类归一化下的二阶矩发散。
+- [扩展蓝图](EK_Lean_Blueprint.md#6-sieve-extension) 列出定理和依赖。`Checks/Project.lean` 检查经典端点及筛法扩展的公理。
+
 ## 2026-12-09 第一轮
 
 已通读 [Blueprint v1.0](EK_Lean_Blueprint.md)、Chen、Liu、Huang 的 12 页 Note 和其 TeX，以及 Granville–Soundararajan 原文。Proof 主线对应 Note §§1–5 和原文 Theorem 1、Proposition 2、式 (7)–(11)。Blueprint 文件从用户提供的附件原样放入仓库，PDF 与 TeX 在附件原路径。原论文可用作者公开稿和 arXiv 记录核对。 [作者 PDF](https://dms.umontreal.ca/~andrew/PDF/ErdosKac.pdf) · [arXiv:math/0606039](https://arxiv.org/abs/math/0606039)

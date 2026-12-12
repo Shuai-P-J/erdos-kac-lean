@@ -108,10 +108,38 @@ example (P : PrimeSet) (h : P.primes = ∅) {m : ℕ} (hm : 0 < m) :
 #print axioms ErdosKacNatCDF
 #print axioms ErdosKacRealCDF
 
+#print axioms ErdosKac.Sieve.modulus_injective
+#print axioms ErdosKac.nonSingleton_card_mul_factorial_le
+#print axioms ErdosKac.Sieve.moment_comparison_uniform
+#print axioms ErdosKac.Sieve.weighted_even_uniform
+#print axioms ErdosKac.Sieve.weighted_odd_uniform
+#print axioms ErdosKac.Sieve.weighted_odd_uniform_gamma
+#print axioms ErdosKac.Sieve.unweighted_even_uniform
+#print axioms ErdosKac.Sieve.unweighted_odd_uniform
+#print axioms ErdosKac.Sieve.normalized_sieve_moment
+#print axioms ErdosKac.Sieve.halberstam_moment_from_sieve
+#print axioms ErdosKac.Sieve.polynomial_prime_gaussian_moment
+#print axioms ErdosKac.Sieve.identity_polynomial_second_moment_diverges
+
 open Lean Elab Command in
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
-  let axioms ← collectAxioms ``ErdosKac.erdos_kac_real_cdf
-  let unexpected := axioms.filter fun axiomName ↦ !allowed.contains axiomName
-  unless unexpected.isEmpty do
-    throwError "Unexpected axioms in ErdosKac.erdos_kac_real_cdf: {unexpected.toList}"
+  let targets := #[
+    ``ErdosKac.erdos_kac_real_cdf,
+    ``ErdosKac.Sieve.modulus_injective,
+    ``ErdosKac.nonSingleton_card_mul_factorial_le,
+    ``ErdosKac.Sieve.moment_comparison_uniform,
+    ``ErdosKac.Sieve.weighted_even_uniform,
+    ``ErdosKac.Sieve.weighted_odd_uniform,
+    ``ErdosKac.Sieve.weighted_odd_uniform_gamma,
+    ``ErdosKac.Sieve.unweighted_even_uniform,
+    ``ErdosKac.Sieve.unweighted_odd_uniform,
+    ``ErdosKac.Sieve.normalized_sieve_moment,
+    ``ErdosKac.Sieve.halberstam_moment_from_sieve,
+    ``ErdosKac.Sieve.polynomial_prime_gaussian_moment,
+    ``ErdosKac.Sieve.identity_polynomial_second_moment_diverges]
+  for target in targets do
+    let axioms ← collectAxioms target
+    let unexpected := axioms.filter fun axiomName ↦ !allowed.contains axiomName
+    unless unexpected.isEmpty do
+      throwError "Unexpected axioms in {target}: {unexpected.toList}"

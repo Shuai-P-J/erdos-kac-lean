@@ -2,7 +2,7 @@ name: Verify Lean
 
 on:
   push:
-    branches: [main]
+    branches: [main, note-v2-sieve]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -32,5 +32,5 @@ jobs:
           use-mathlib-cache: true
       - name: Check library interfaces
         run: lake env lean Checks/LibraryAudit.lean
-      - name: Check the final statement and its transitive axioms
+      - name: Check the statements and their transitive axioms
         run: lake env lean Checks/Project.lean

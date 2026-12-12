@@ -127,3 +127,15 @@ example {μ : ℕ → ProbabilityMeasure ℝ} {ν : ProbabilityMeasure ℝ}
 example (t : ℝ) : gaussianReal 0 1 (frontier (Set.Iic t)) = 0 := by
   let _ := nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
   simp
+
+-- Sieve extension. Finite-product expansions, partitions, moment orders and reduced roots.
+#check Finset.prod_add
+#check Finset.prod_fiberwise_of_maps_to'
+#check Finset.sum_fiberwise_of_maps_to
+#check Fintype.card_embedding_eq
+#check Nat.factorial_mul_descFactorial
+#check Nat.descFactorial_le_pow
+#check Nat.two_pow_mul_factorial_le_factorial_two_mul
+#check Real.Gamma_mul_add_mul_le_rpow_Gamma_mul_rpow_Gamma
+#check Nat.Coprime.primeFactors_mul
+#check Nat.Coprime.disjoint_primeFactors

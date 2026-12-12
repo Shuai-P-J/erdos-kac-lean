@@ -119,3 +119,18 @@ Loogle 精确命中 `ProbabilityTheory.iteratedDeriv_mgf_zero`、`taylor_integra
 | G02 | `PMF.toMeasure_map`、`PMF.integral_eq_tsum`、`IntegrableOn.finset` | 通过有限支撑把经验律的矩写成样本平均。 |
 | G03–E01 | `contDiff_charFun`、`iteratedDeriv_charFun`、`taylorWithinEval_charFun_zero`、`taylor_integral_remainder`、`ProbabilityMeasure.tendsto_of_tendsto_charFun` | 用特征函数的导数表示得到精确的阶乘余项界，并将已证的任意固定阶矩极限接到 Lévy 连续性定理。 |
 | E02–E03 | `ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto'`、`PMF.toMeasure_uniformOfFinset_apply`、`tendsto_nat_floor_div_atTop`、`gaussianReal_apply_eq_integral`、`IntegrableOn.continuousOn_Iic_primitive_Iic` | 识别分布函数的有限计数表示，用高斯密度积分的连续性处理随实数端点移动的阈值。 |
+
+## Revised Note §6
+
+Mathlib remains pinned at `0df444a360eaa60ab8c11dca51a86af692955474`. The extension calls the interfaces below directly through the existing dependency. It adds no third-party source files.
+
+| Step | Reused interfaces and local work |
+| --- | --- |
+| Sieve expansion and moduli | `Finset.prod_add`, `Fintype.sum_pow`, `Finset.prod_fiberwise_of_maps_to'`, and `Prime.dvd_finsetProd_iff`. The project groups the coefficients by the subset of primes dividing the squarefree modulus. |
+| Weighted pairings and nonpair counts | `Fintype.card_embedding_eq`, `Finset.sum_fiberwise_of_maps_to`, `Nat.factorial_mul_descFactorial`, `Nat.descFactorial_le_pow`, and `Nat.two_pow_mul_factorial_le_factorial_two_mul`. The project reuses its position partitions and collision argument. The count by number of blocks needs a new injection using two core positions per block. |
+| Odd moment coefficient | `Real.Gamma_mul_add_mul_le_rpow_Gamma_mul_rpow_Gamma` in `Mathlib/Analysis/SpecialFunctions/Gamma/BohrMollerup.lean` supplies log-convexity. The project converts it to the needed adjacent coefficient bound. |
+| Additive functions and polynomial values | `Nat.Coprime.primeFactors_mul`, `Nat.Coprime.disjoint_primeFactors`, and `Nat.primeFactors_pow` give the extension from prime values. The project reuses `prime_variance_estimate` and `normal_moment_formula` from the classical proof. |
+
+The Loogle query for `Nat.descFactorial, Nat.factorial` returned `Nat.factorial_mul_descFactorial`, which was checked in the pinned checkout. The LeanSearch query for partitions without singletons did not yield a usable match in this review. [Loogle](https://loogle.lean-lang.org/) · [LeanSearch](https://leansearch.net/)
+
+For the polynomial-at-primes application, `Mathlib/NumberTheory/PrimesInAP.lean` supplies Dirichlet-type infinitude. The required analytic input is quantitative and must control the aggregate divisibility discrepancy across moduli. The public search found arithmetic progression estimates in other formalizations, including the Siegel–Walfisz and Bombieri–Vinogradov declarations in the OpenAI `PrimeGaps` development. The project additionally inspected the [PrimeNumberTheoremAnd module list at 471f10c](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/blob/471f10c8164d59ed782680c5cd5d884e632e43c9/PrimeNumberTheoremAnd.lean). The polynomial application here uses explicit sieve estimates as hypotheses. It does not import or claim a proof of the GRH-to-discrepancy step. [OpenAI PrimeGaps Lean source](https://github.com/openai/math/blob/main/lean/OAI/NumberTheory/PrimeGaps/Main.lean)

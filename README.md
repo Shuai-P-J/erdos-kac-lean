@@ -1,6 +1,6 @@
 # The Erdős–Kac theorem in Lean 4
 
-[![Lean verification](https://github.com/Shuai-P-J/erdos-kac-lean/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/Shuai-P-J/erdos-kac-lean/actions/workflows/lean.yml)
+[![Lean verification](https://github.com/Shuai-P-J/erdos-kac-lean/actions/workflows/lean.yml/badge.svg?branch=note-v2-sieve)](https://github.com/Shuai-P-J/erdos-kac-lean/actions/workflows/lean.yml)
 
 This project formalizes the classical Erdős–Kac theorem using the fixed-order moment method of Granville and Soundararajan.
 
@@ -27,7 +27,7 @@ The sample endpoint is $\lfloor x\rfloor$. The denominator, centering, and scali
 
 ## Proof route and project structure
 
-The [proof blueprint](EK_Lean_Blueprint.md) gives the natural-language argument and node identifiers used in the Lean source. The table follows the main dependencies in the proof. The scope is the classical limit theorem based on each fixed moment order $k$. The uniform-in-$k$ quantitative estimates in the paper and the course note are beyond the scope of this formalization.
+The [proof blueprint](EK_Lean_Blueprint.md) gives the natural-language argument and node identifiers used in the Lean source. The table follows the main dependencies in the proof. The classical limit proof uses each fixed moment order $k$. The sieve extension below treats uniform moment estimates separately.
 
 | Blueprint | Mathematical step | Source |
 | --- | --- | --- |
@@ -39,12 +39,27 @@ The [proof blueprint](EK_Lean_Blueprint.md) gives the natural-language argument 
 
 [`Checks/`](Checks) contains executable Lean checks for the mathematical statement, axiom dependencies, and Mathlib interfaces used in the project. [`PROGRESS.md`](PROGRESS.md) records the 41 verified blueprint nodes. [`LIBRARY_AUDIT.md`](LIBRARY_AUDIT.md) documents reused results and their provenance.
 
+## Sieve extension
+
+The [extension blueprint](EK_Lean_Blueprint.md#6-sieve-extension) maps the revised note's Section 6 to the Lean declarations. The sieve model allows repeated sample values, arbitrary prime densities in $[0,1]$, and real weights of modulus at most $M$. For $k>0$ the uniform estimates apply in the range $k^3 M^2\le V$, where $V$ is the model variance.
+
+| Result | Lean declaration |
+| --- | --- |
+| Arithmetic discrepancy for squarefree moduli | [`ErdosKac.Sieve.moment_comparison_uniform`](ErdosKac/Sieve.lean) |
+| Weighted even moment and unweighted specialization | [`weighted_even_uniform`, `unweighted_even_uniform`](ErdosKac/WeightedMoments.lean) |
+| Weighted odd moment in the paper's Gamma normalization | [`weighted_odd_uniform_gamma`](ErdosKac/SieveOddOrder.lean) |
+| Fixed-order limit and transfer from truncated moments | [`normalized_sieve_moment`, `halberstam_moment_from_sieve`](ErdosKac/SieveLimit.lean) |
+| Polynomial values at primes using reduced root densities | [`polynomial_prime_gaussian_moment`](ErdosKac/SieveApplications.lean) |
+| Divergent second moment for the identity polynomial under the all-residue normalization | [`identity_polynomial_second_moment_diverges`](ErdosKac/SieveApplications.lean) |
+
+The polynomial application proves the Gaussian moment limit from explicit hypotheses on sieve discrepancy, variance, and truncation. A derivation of the required prime-counting error from GRH remains an analytic input to this application. The classical Erdős–Kac theorem has an unconditional proof.
+
 ## Build and verify
 
 Install Git and [Lean through elan](https://lean-lang.org/install/). The committed toolchain and Lake manifest pin Lean 4.33.1 and the Mathlib dependency graph. Run these commands from a fresh clone:
 
 ```sh
-git clone https://github.com/Shuai-P-J/erdos-kac-lean.git
+git clone --branch note-v2-sieve https://github.com/Shuai-P-J/erdos-kac-lean.git
 cd erdos-kac-lean
 lake exe cache get
 lake build --wfail
@@ -52,7 +67,7 @@ lake env lean Checks/LibraryAudit.lean
 lake env lean Checks/Project.lean
 ```
 
-`lake exe cache get` fetches precompiled Mathlib dependencies. Lake builds the project's proof modules from source in the fresh clone. `--wfail` turns build warnings, including Lean's warning for a declaration that uses `sorry`, into failures. `Checks/Project.lean` checks the fully expanded real-endpoint statement and rejects any transitive axiom of the final theorem outside the three standard Lean axioms. It reports:
+`lake exe cache get` fetches precompiled Mathlib dependencies. Lake builds the project's proof modules from source in the fresh clone. `--wfail` turns build warnings, including Lean's warning for a declaration that uses `sorry`, into failures. `Checks/Project.lean` checks the fully expanded real-endpoint statement and checks the transitive axioms of the classical theorem and the sieve extension against the three standard Lean axioms. It reports:
 
 ```text
 'ErdosKac.erdos_kac_real_cdf' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -62,8 +77,8 @@ lake env lean Checks/Project.lean
 
 ## References and attribution
 
-- Andrew Granville and K. Soundararajan, *Sieving and the Erdős–Kac Theorem*, Theorem 1 and Proposition 2. [arXiv:math/0606039](https://arxiv.org/abs/math/0606039)
-- Jinghang Chen, Yuce Liu, and Dachuan Huang, *The Erdős–Kac Theorem: Intuition and its proof*, §§1–5. Course note.
+- Andrew Granville and K. Soundararajan, *Sieving and the Erdős–Kac Theorem*, Theorem 1 and Propositions 2–4. [arXiv:math/0606039](https://arxiv.org/abs/math/0606039)
+- Jinghang Chen, Yuce Liu, and Dachuan Huang, *The Erdős–Kac Theorem: Intuition and its proof*, §§1–6. Course note.
 - [Lean](https://lean-lang.org/) and [Mathlib](https://github.com/leanprover-community/mathlib4). The exact dependencies are recorded in [`lake-manifest.json`](lake-manifest.json).
 - The auxiliary Mertens proof in [`ErdosKac/Mertens.lean`](ErdosKac/Mertens.lean) adapts work by Runming He. The source revision, modifications, and retained license are listed in [`NOTICE`](NOTICE) and the [library audit](LIBRARY_AUDIT.md).
 
